@@ -2,8 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
     <meta name="theme-color" content="#101313" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="StudyFrog" />
     <title>StudyFrog · Enhance</title>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="branding/studyfrog-icon-192.png" />
@@ -63,7 +69,13 @@
                 />
               </div>
             </div>
-            <video hidden controls playsinline id="player"></video
+            <video
+              hidden
+              controls
+              playsinline
+              preload="metadata"
+              id="player"
+            ></video
             ><button hidden id="empty">＋ Choose a video</button>
           </div>
           <div class="foot">
@@ -115,7 +127,8 @@
           <div hidden id="videos">
             <h2>Video enhancement</h2>
             <select id="mode" aria-label="Video workflow">
-              <option value="1080">Fast Pro · 1080p</option>
+              <option value="720">Fast Pro · 720p</option>
+              <option selected value="1080">Fast Pro · 1080p</option>
               <option value="2160">Fast Pro · 4K</option>
               <option value="ai">AI frames · 2× experimental</option>
             </select>
@@ -124,15 +137,30 @@
               especially at 4K.
             </p>
             <p>
-              AI processes the first 3 seconds at 12 fps with ESRGAN Slim. Use
-              640 × 480 or smaller. Audio is retained.
+              AI processes the first 3 seconds at 12 fps with ESRGAN Slim.
+              Larger frames are fitted within 640 × 480 or 480 × 640 before AI
+              processing. Audio is retained.
             </p>
+          </div>
+          <div hidden id="fit">
+            <p id="dimensions"></p>
+            <button id="resize">Fit photo to model</button>
           </div>
           <button id="go" disabled>✦　Enhance photo</button
           ><a hidden id="save">Download</a>
+          <button id="share" hidden>Share or save to device</button>
         </fieldset>
       </div>
       <footer>
+        <details id="install">
+          <summary>Install StudyFrog</summary>
+          <p>
+            On iPhone or iPad, open in Safari and choose Share → Add to Home
+            Screen. On Android, open Chrome’s menu and choose Add to Home screen
+            → Install.
+          </p>
+          <button hidden id="prompt">Install app</button>
+        </details>
         Local by default　·　No watermarks　·　No account required
       </footer>
     </main>

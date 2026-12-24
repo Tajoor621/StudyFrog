@@ -1,3 +1,4 @@
+import { decodeImage, drawPhoto } from "./media.js";
 import { tune } from "./pixel-kernels.js";
 const $ = (id) => document.getElementById(id);
 const canvas = $("before"),
@@ -35,28 +36,91 @@ $("slider").oninput = () =>
   $("compare").style.setProperty("--pos", $("slider").value + "%");
 function status(text, t) {
   $("message").textContent = text;
+  if (busy && source && t !== undefined)
+    go.textContent = text + " " + Math.round(Math.min(1, t) * 100) + "%";
   bar.hidden = t === undefined;
   bar.value = t || 0;
 }
 function lock(value) {
   busy = value;
+  if (!value) go.textContent = video ? "✦　Enhance video" : "✦　Enhance photo";
   file.disabled = value;
   document.querySelector("fieldset").disabled = value;
   for (const id of ["photo", "video", "open"]) $(id).disabled = value;
-  go.disabled = value || !source;
+  checkFit();
 }
 function clear() {
+  $("share").hidden = true;
+  $("share").onclick = null;
+  $("after").removeAttribute("src");
   if (save.href.startsWith("blob:")) URL.revokeObjectURL(save.href);
   save.hidden = $("after").hidden = $("split").hidden = true;
 }
-function showImage(img, sample = false) {
-  const c = document.createElement("canvas");
-  c.width = sample ? 480 : img.width;
-  c.height = sample ? 320 : img.height;
-  if (c.width * c.height > 16777216) throw Error("Choose a photo under 16 MP.");
-  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  return c;
+const maxPixels = 16777216;
+function scale() {
+  return Number($("model").value.slice(-1)) || 1;
 }
+function needsFit() {
+  return canvas.width * canvas.height * scale() ** 2 > maxPixels;
+}
+function checkFit() {
+  const fit = !video && source && needsFit();
+  $("fit").hidden = !fit;
+  $("dimensions").textContent =
+    "This scale exceeds 16 MP. Resize the working copy or choose a smaller scale. Your file stays unchanged.";
+  go.disabled = busy || !source || (fit && !$("cloud").checked);
+}
+$("model").onchange = checkFit;
+$("cloud").addEventListener("change", checkFit);
+$("resize").onclick = async () => {
+  lock(true);
+  clear();
+  try {
+    const img = await decodeImage(source);
+    try {
+      drawPhoto(img, canvas, maxPixels / scale() ** 2);
+    } finally {
+      img.close();
+    }
+    $("size").textContent = canvas.width + " × " + canvas.height;
+    status("Resized working copy");
+  } catch (e) {
+    status(e.message);
+  } finally {
+    lock(false);
+  }
+};
+function offerShare(blob) {
+  if (!navigator.share || !navigator.canShare) return;
+  try {
+    const files = [new File([blob], save.download, { type: blob.type })];
+    if (!navigator.canShare({ files })) return;
+    $("share").hidden = false;
+    $("share").onclick = async () => {
+      try {
+        await navigator.share({ files });
+      } catch (e) {
+        if (e.name !== "AbortError")
+          status("Sharing unavailable. Use Download instead.");
+      }
+    };
+  } catch {
+    /* Download remains available on old browsers. */
+  }
+}
+let installEvent;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installEvent = e;
+  $("prompt").hidden = false;
+});
+$("prompt").onclick = async () => {
+  $("prompt").hidden = true;
+  await installEvent.prompt();
+  installEvent = null;
+};
+window.addEventListener("appinstalled", () => ($("install").hidden = true));
+if (navigator.standalone) $("install").hidden = true;
 function compare(url) {
   $("after").src = url;
   $("after").hidden = $("split").hidden = false;
@@ -67,6 +131,7 @@ async function load(input) {
   lock(true);
   clear();
   source = null;
+  canvas.width = 0;
   URL.revokeObjectURL(sourceURL);
   player.removeAttribute("src");
   player.load();
@@ -82,10 +147,24 @@ async function load(input) {
         throw Error("Choose a clip under 128 MB.");
       sourceURL = URL.createObjectURL(input);
       await new Promise((resolve, reject) => {
-        player.onloadedmetadata = resolve;
-        player.onerror = () => reject(Error("Unsupported video"));
+        const timer = setTimeout(
+          () => reject(Error("Video timed out. Try an H.264 MP4.")),
+          15000,
+        );
+        player.onloadedmetadata = () => {
+          clearTimeout(timer);
+          resolve();
+        };
+        player.onerror = () => {
+          clearTimeout(timer);
+          reject(Error("Unsupported video. Try an H.264 MP4."));
+        };
         player.src = sourceURL;
+        player.load();
       });
+      player.onloadedmetadata = player.onerror = null;
+      if (!player.videoWidth || !Number.isFinite(player.duration))
+        throw Error("Choose a playable video clip.");
       metadata = {
         videoWidth: player.videoWidth,
         videoHeight: player.videoHeight,
@@ -94,20 +173,26 @@ async function load(input) {
       player.hidden = false;
       $("size").textContent = player.videoWidth + " × " + player.videoHeight;
     } else {
-      const img = await createImageBitmap(
+      const img = await decodeImage(
         input || (await (await fetch("sample.jpg")).blob()),
       );
-      const c = showImage(img, !input);
-      img.close();
-      canvas.width = c.width;
-      canvas.height = c.height;
-      canvas.getContext("2d").drawImage(c, 0, 0);
-      $("size").textContent = c.width + " × " + c.height;
+      const original = img.width;
+      try {
+        drawPhoto(img, canvas, input ? maxPixels : 480 * 320);
+      } finally {
+        img.close();
+      }
+      $("size").textContent =
+        (input && original !== canvas.width ? "Fitted · " : "") +
+        canvas.width +
+        " × " +
+        canvas.height;
       if (!input) compare("result.png");
     }
     source = input || true;
     status(input ? "Ready" : "ESRGAN Slim · 2× sample");
   } catch (e) {
+    if (video) $("empty").hidden = false;
     status(e.message);
   } finally {
     lock(false);
@@ -158,8 +243,13 @@ go.onclick = async () => {
             remote(canvas, $("space").selectedIndex),
             new Promise((_, reject) => setTimeout(reject, 45000)),
           ]);
-          out = showImage(image);
-          image.close();
+          try {
+            if (image.width * image.height > maxPixels)
+              throw Error("Cloud image too large");
+            out = drawPhoto(image, document.createElement("canvas"), maxPixels);
+          } finally {
+            image.close();
+          }
         } catch {
           fallback = true;
         }
@@ -198,6 +288,7 @@ go.onclick = async () => {
     save.download = "StudyFrog." + ext;
     save.textContent = "Download " + ext.toUpperCase();
     save.hidden = false;
+    offerShare(blob);
     if (video) player.src = save.href;
     else compare(save.href);
     status(fallback ? "Complete · local fallback" : "Complete");

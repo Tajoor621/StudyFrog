@@ -1,3 +1,4 @@
+import { decodeImage } from "./media.js";
 import { FFmpeg } from "./ffmpeg/index.js";
 export async function render(file, video, mode, status) {
   const ff = new FFmpeg(),
@@ -31,8 +32,9 @@ export async function render(file, video, mode, status) {
     await ff.load({ coreURL: url("js"), wasmURL: url("wasm") });
     await ff.writeFile("source", new Uint8Array(await file.arrayBuffer()));
     if (mode === "ai") {
-      if (video.videoWidth * video.videoHeight > 640 * 480)
-        throw Error("Choose a clip up to 0.3 MP for AI frames.");
+      const portrait = video.videoWidth < video.videoHeight;
+      const w = portrait ? 480 : 640,
+        h = portrait ? 640 : 480;
       const seconds = Math.min(3, video.duration),
         fps = 12;
       status("Extracting frames…", 0);
@@ -42,7 +44,7 @@ export async function render(file, video, mode, status) {
         "-t",
         String(seconds),
         "-vf",
-        "fps=" + fps,
+        `fps=${fps},scale=w='min(iw,${w})':h='min(ih,${h})':force_original_aspect_ratio=decrease:force_divisible_by=2`,
         "f%d.png",
       );
       const frames = (await ff.listDir("/")).filter((f) =>
@@ -52,7 +54,7 @@ export async function render(file, video, mode, status) {
       engine = await (await import("./ai-photo.js")).session("slim2", status);
       for (let i = 1; i <= frames.length; i++) {
         const name = "f" + i + ".png";
-        const image = await createImageBitmap(
+        const image = await decodeImage(
           new Blob([await ff.readFile(name)], { type: "image/png" }),
         );
         const result = await engine.run(image, (msg, t) =>
@@ -66,6 +68,8 @@ export async function render(file, video, mode, status) {
         await ff.writeFile(name, new Uint8Array(await png.arrayBuffer()));
         result.width = 0;
       }
+      await engine.dispose();
+      engine = null;
       status("Encoding MP4…", 0.98);
       await exec(
         "-framerate",

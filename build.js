@@ -51,7 +51,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
 const chunks = [
   ...readFileSync("dist/app.js", "utf8").matchAll(
-    /import\s*['"]\.\/(chunk-[A-Z0-9]+\.js)['"]/g,
+    /(?:import|from)\s*['"]\.\/(chunk-[A-Z0-9]+\.js)['"]/g,
   ),
 ].map((m) => m[1]);
 const version = createHash("sha256");

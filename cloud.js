@@ -1,3 +1,4 @@
+import { decodeImage } from "./media.js";
 import { Client, handle_file } from "@gradio/client";
 export async function remote(input, face) {
   const host = face
@@ -16,7 +17,7 @@ export async function remote(input, face) {
     );
     const url = new URL(data[0].url || data[0]);
     if (url.origin !== host) throw Error("Unexpected host");
-    return await createImageBitmap(await (await fetch(url)).blob());
+    return await decodeImage(await (await fetch(url)).blob());
   } finally {
     client.close();
   }
