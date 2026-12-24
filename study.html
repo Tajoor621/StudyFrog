@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111c36">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Study Frog is an offline creative study workspace for diagrams, local projects, and referenced science schematics. AI image tools run only on your own computer.">
+  <meta name="robots" content="index, follow">
+  <meta name="application-name" content="Study Frog">
+  <link rel="canonical" href="https://tajoor621.github.io/StudyFrog/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Study Frog">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Study Frog — offline creative study workspace">
+  <meta property="og:description" content="Study Frog is an offline creative study workspace for diagrams, local projects, and referenced science schematics. AI image tools run only on your own computer.">
+  <meta property="og:url" content="https://tajoor621.github.io/StudyFrog/">
+  <meta property="og:image" content="https://tajoor621.github.io/StudyFrog/branding/studyfrog-social.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="800">
+  <meta property="og:image:alt" content="Study Frog artwork: a frog in graduation attire reading, with the words Learn, Explore, Excel.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Study Frog — offline creative study workspace">
+  <meta name="twitter:description" content="Study Frog is an offline creative study workspace for diagrams, local projects, and referenced science schematics. AI image tools run only on your own computer.">
+  <meta name="twitter:image" content="https://tajoor621.github.io/StudyFrog/branding/studyfrog-social.jpg">
+  <meta name="twitter:image:alt" content="Study Frog artwork: a frog in graduation attire reading, with the words Learn, Explore, Excel.">
+  <title>Study Frog — offline creative study workspace</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./branding/studyfrog-icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="./branding/studyfrog-icon-192.png">
+  <link rel="stylesheet" href="./web/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Study Frog",
+    "url": "https://tajoor621.github.io/StudyFrog/",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Web, Android, iOS",
+    "browserRequirements": "Requires JavaScript. Does not run an AI image model in the browser.",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "description": "Offline-first creative study workspace for diagrams, local projects, and referenced science schematics. Optional image and video tools run on a computer you control.",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "isAccessibleForFree": true
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header>
+    <a class="brand" href="#studio">
+      <img src="./branding/studyfrog-icon-192.png" alt="" width="48" height="48">
+      <div>
+        <p class="brand-name">Study Frog</p>
+        <p>Offline creative study workspace</p>
+      </div>
+    </a>
+    <div class="header-actions">
+      <button id="theme" type="button">Theme: System</button>
+      <button id="install" type="button" hidden>Install</button>
+    </div>
+  </header>
+  <nav id="mainNav" aria-label="Main navigation">
+    <button type="button" data-view="studio" aria-current="page">Studio</button>
+    <button type="button" data-view="projects">Projects</button>
+    <button type="button" data-view="science">Science</button>
+    <button type="button" data-view="learning">Media Learning</button>
+    <button type="button" data-view="help">Help</button>
+  </nav>
+  <main id="content" tabindex="-1">
+    <noscript><p class="lede">Turn on JavaScript to use the Study Frog studio, projects, and science diagrams. This page does not run an AI image model in the browser.</p></noscript>
+    <p id="status" role="status" aria-live="polite"></p>
+    <section id="studio" class="view">
+      <h1 tabindex="-1">Creative studio</h1>
+      <p class="lede">Build study graphics from imported photos, labels, and simple marks, then export a real PNG. This page does not generate AI images. Image, video, and text-reading tools run only when you connect a computer you control.</p>
+      <div class="grid">
+        <div class="panel" id="studioControls">
+          <label for="prompt">Creative prompt</label>
+          <textarea id="prompt" rows="4" maxlength="4000" placeholder="Describe your study illustration"></textarea>
+          <label for="negative">Avoid (negative prompt)</label>
+          <input id="negative" maxlength="2000" placeholder="Unwanted elements">
+          <label for="style">Visual direction</label>
+          <select id="style">
+            <option value="">Prompt only</option>
+            <option>Scientific diagram</option>
+            <option>Realistic</option>
+            <option>Sketch</option>
+            <option>Minimal</option>
+          </select>
+          <label for="photo">Import photo</label>
+          <input id="photo" type="file" accept="image/png,image/jpeg,image/webp">
+          <label for="caption">Text annotation</label>
+          <input id="caption" maxlength="150" placeholder="Label for your image">
+          <label class="check" for="labelAtPoint"><input id="labelAtPoint" type="checkbox"> Place the label at the last canvas click</label>
+          <div class="actions">
+            <button id="addText" class="primary" type="button">Add label</button>
+            <button id="undo" type="button" aria-keyshortcuts="Control+Z Meta+Z">Undo</button>
+            <button id="clear" type="button">Clear canvas</button>
+          </div>
+          <div class="actions">
+            <button id="export" class="primary" type="button">Export PNG</button>
+            <button id="save" class="primary" type="button">Save project</button>
+          </div>
+        </div>
+        <div class="panel" id="studioStage">
+          <fieldset>
+            <legend>Canvas marks</legend>
+            <div class="tool-grid" role="radiogroup" aria-label="Canvas mark tool">
+              <label class="tool"><input type="radio" name="tool" value="pointer" checked> None</label>
+              <label class="tool"><input type="radio" name="tool" value="pen"> Pen</label>
+              <label class="tool"><input type="radio" name="tool" value="line"> Line</label>
+              <label class="tool"><input type="radio" name="tool" value="rect"> Rectangle</label>
+              <label class="tool"><input type="radio" name="tool" value="ellipse"> Ellipse</label>
+              <label class="tool"><input type="radio" name="tool" value="eraser"> Eraser</label>
+            </div>
+          </fieldset>
+          <div class="ink-row">
+            <label for="inkColor">Mark color</label>
+            <input id="inkColor" type="color" value="#123c72">
+            <label for="inkSize">Mark width <span id="inkSizeValue">6</span></label>
+            <input id="inkSize" type="range" min="2" max="32" step="1" value="6">
+          </div>
+          <label class="check" for="guideGrid"><input id="guideGrid" type="checkbox"> Show alignment grid (not exported)</label>
+          <div class="stage">
+            <canvas id="canvas" width="960" height="540" aria-label="Image editor preview"></canvas>
+            <div id="guide" class="guide" hidden></div>
+          </div>
+          <p class="hint">PNG export saves the canvas pixels, including photos, labels, and marks. The alignment grid is only a guide. Undo keeps the last 20 canvas states. Ctrl+Z or Command+Z undoes a mark when you are not typing in a field.</p>
+        </div>
+      </div>
+    </section>
+    <section id="projects" class="view" hidden>
+      <h1 tabindex="-1">Saved projects</h1>
+      <p class="lede">Projects stay in this browser. Download a JSON backup before clearing site data. Browser storage is limited and is not a long-term archive.</p>
+      <div class="toolbar">
+        <div>
+          <label for="projectSearch">Search projects</label>
+          <input id="projectSearch" type="search" placeholder="Search by name or prompt">
+        </div>
+        <div class="actions">
+          <button id="exportProjects" type="button">Download backup</button>
+        </div>
+        <div>
+          <label for="importProjects">Import backup</label>
+          <input id="importProjects" type="file" accept="application/json,.json">
+        </div>
+      </div>
+      <div id="projectList"></div>
+    </section>
+    <section id="science" class="view" hidden>
+      <h1 tabindex="-1">Science Explorer</h1>
+      <p class="lede">Ten linked offline schematics cover body organization and mitosis. They are simplified teaching drawings with OpenStax references, not medical or diagnostic images.</p>
+      <div class="science-layout">
+        <div>
+          <div id="sciencePaths" class="actions" role="group" aria-label="Learning paths"></div>
+          <div id="scienceList"></div>
+        </div>
+        <div id="scienceDetail" class="panel" hidden></div>
+      </div>
+    </section>
+    <section id="learning" class="view" hidden>
+      <h1 tabindex="-1">Media Learning</h1>
+      <p class="lede">Read an image or index a lecture once. Search its text, make review questions, and export notes from your own computer.</p>
+      <p id="learningUnavailable">Start the optional local bridge with Media Learning enabled. This tool does not upload from the public website.</p>
+      <p id="learningStatus" role="status" aria-live="polite"></p>
+      <div id="learningTools" class="panel" hidden>
+        <form id="learningImport">
+          <label for="learningFile">Study image or lecture video</label>
+          <input id="learningFile" type="file" accept=".png,.jpg,.jpeg,.webp,.heic,.heif,.mp4,.mov,.webm" required>
+          <p>Files go only to this computer. Image originals and thumbnails are saved until you remove the source. Videos retain text and sampled frames only.</p>
+          <button type="submit">Import and index</button>
+        </form>
+        <label for="learningSource">Source</label>
+        <select id="learningSource"><option value="">All sources</option></select>
+        <p id="learningSourceInfo"></p>
+        <div class="actions">
+          <button id="learningRefresh" type="button">Refresh sources</button>
+          <button id="learningNotes" type="button" disabled>Export Markdown</button>
+          <button id="learningDelete" type="button" disabled>Remove source</button>
+        </div>
+        <form id="learningAsk">
+          <label for="learningQuestion">Question or keywords</label>
+          <input id="learningQuestion" maxlength="500" placeholder="What is written on the whiteboard at 12:34?">
+          <label><input id="learningVision" type="checkbox"> Allow local vision for visual questions</label>
+          <div class="actions">
+            <button type="submit">Search and answer</button>
+            <button id="learningQuiz" type="button">Make review questions</button>
+          </div>
+        </form>
+        <details>
+          <summary>Save a visual description for a video frame</summary>
+          <form id="learningEnrich">
+            <label for="learningTimestamp">Video time in seconds</label>
+            <input id="learningTimestamp" type="number" min="0" max="3600" step="0.1" required>
+            <button id="learningCaption" type="submit" disabled>Describe nearest frame locally</button>
+          </form>
+        </details>
+        <div id="learningResult"></div>
+      </div>
+    </section>
+    <section id="help" class="view" hidden>
+      <h1 tabindex="-1">Help and tool guide</h1>
+      <p class="lede">What each control in this web edition does, and what it does not do.</p>
+      <div id="helpContent"></div>
+    </section>
+  </main>
+  <footer>
+    <p>Study Frog web edition. Work stays in this browser unless you send a job to your own computer.</p>
+    <a href="https://github.com/Tajoor621/StudyFrog#readme">Project documentation</a>
+    <a href="https://github.com/Tajoor621/StudyFrog">Source code</a>
+    <a href="https://github.com/Tajoor621/StudyFrog/blob/main/LICENSE">Apache-2.0 license</a>
+  </footer>
+  <script type="module" src="./web/app.js"></script>
+  <script type="module" src="./web/local-engine/ui.js"></script>
+  <script type="module" src="./web/local-engine/learning.js"></script>
+</body>
+</html>

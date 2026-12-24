@@ -1,0 +1,25 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@gradio/client": "^2.9.0",
+    "@tensorflow/tfjs": "^4.11.0",
+    "@tensorflow/tfjs-backend-cpu": "^4.11.0",
+    "@tensorflow/tfjs-backend-wasm": "^4.11.0",
+    "@tensorflow/tfjs-core": "^4.11.0",
+    "@upscalerjs/esrgan-medium": "^1.0.0",
+    "@upscalerjs/esrgan-slim": "^1.0.0",
+    "@upscalerjs/maxim-deblurring": "^0.1.0",
+    "@upscalerjs/maxim-denoising": "^0.1.0",
+    "@upscalerjs/maxim-enhancement": "^0.1.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "upscaler": "^1.0.0"
+  },
+  "scripts": {
+    "build": "node build.js"
+  }
+}
