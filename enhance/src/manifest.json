@@ -1,0 +1,44 @@
+{
+  "name": "StudyFrog Enhance",
+  "short_name": "Enhance",
+  "description": "Enhance photos and short videos locally using AI and WebAssembly.",
+  "id": "./",
+  "scope": "./",
+  "start_url": "./",
+  "display": "standalone",
+  "display_override": ["standalone"],
+  "orientation": "any",
+  "lang": "en",
+  "dir": "ltr",
+  "theme_color": "#101313",
+  "background_color": "#101313",
+  "categories": ["photo", "productivity"],
+  "icons": [
+    {
+      "src": "../branding/studyfrog-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../branding/studyfrog-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screen390.png",
+      "sizes": "390x844",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Photo enhancement and comparison"
+    },
+    {
+      "src": "screen1366.png",
+      "sizes": "1366x900",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Photo enhancement and comparison"
+    }
+  ]
+}
