@@ -1,0 +1,71 @@
+name: Enhance Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'enhance/**'
+      - '.github/workflows/enhance.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      source: ${{ steps.pages.outputs.source }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: enhance/src/package-lock.json
+      - name: Build the standalone editor
+        working-directory: enhance/src
+        run: |
+          npm ci --legacy-peer-deps
+          npm run build
+      - name: Check Pages publishing source
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          source=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "Pages source is $source"
+      # Branch publishing already deploys the checked-in files automatically.
+      - name: Verify the branch contains the complete build
+        if: steps.pages.outputs.source == 'legacy'
+        run: |
+          git diff --exit-code --stat -- enhance
+          test -z "$(git ls-files --others --exclude-standard -- enhance)"
+      - name: Prepare full site for Actions publishing
+        if: steps.pages.outputs.source == 'workflow'
+        run: |
+          mkdir _site
+          git archive HEAD | tar -x -C _site
+          rsync -a --exclude=node_modules/ enhance/ _site/enhance/
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.source == 'workflow'
+        with:
+          path: _site
+          include-hidden-files: true
+
+  publish:
+    needs: build
+    if: needs.build.outputs.source == 'workflow'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment: github-pages
+    concurrency: pages
+    steps:
+      - uses: actions/deploy-pages@v4
