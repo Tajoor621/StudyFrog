@@ -1,7 +1,7 @@
 {
   "name": "StudyFrog Enhance",
   "short_name": "Enhance",
-  "description": "Enhance photos and short videos locally using AI and WebAssembly.",
+  "description": "Capture, edit, generate and enhance photos and short videos. Make private stories and connect directly with a friend.",
   "id": "./",
   "scope": "./",
   "start_url": "./",
@@ -12,7 +12,7 @@
   "dir": "ltr",
   "theme_color": "#101313",
   "background_color": "#101313",
-  "categories": ["photo", "productivity"],
+  "categories": ["photo", "multimedia", "productivity"],
   "icons": [
     {
       "src": "../branding/studyfrog-icon-192.png",

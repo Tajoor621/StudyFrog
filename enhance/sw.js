@@ -1,4 +1,4 @@
-const cacheName = "study-frog-enhance-173ac231662f";
+const cacheName = "study-frog-enhance-b425649ec31f";
 const shell = [
   "chunk-AUWRTH4P.js","chunk-OOJM4CTU.js",
   "./",

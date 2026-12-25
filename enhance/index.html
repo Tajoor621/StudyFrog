@@ -29,7 +29,7 @@
     </header>
     <main>
       <section class="bar">
-        <h1>Enhance</h1>
+        <h1>Studio</h1>
         <nav>
           <button id="photo" aria-pressed="true">
             <svg viewBox="0 0 24 24">
@@ -45,6 +45,7 @@
           </button>
         </nav>
       </section>
+      <div id="tools" aria-label="Studio tools"></div>
       <div class="grid">
         <section class="viewer">
           <div class="toolbar">
@@ -125,7 +126,41 @@
             >
           </div>
           <div hidden id="videos">
-            <h2>Video enhancement</h2>
+            <h2>Video editor</h2>
+            <div class="actions">
+              <label
+                >Start (s)<input
+                  id="start"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  value="0" /></label
+              ><label
+                >End (s)<input
+                  id="finish"
+                  type="number"
+                  min="0"
+                  step="0.1"
+                  placeholder="End"
+              /></label>
+            </div>
+            <div class="actions">
+              <select id="speed" aria-label="Playback speed">
+                <option value="0.5">0.5× speed</option>
+                <option value="1" selected>1× speed</option>
+                <option value="1.5">1.5× speed</option>
+                <option value="2">2× speed</option></select
+              ><label><input type="checkbox" id="mute" /> Mute</label>
+            </div>
+            <label
+              >Orientation<select id="turn">
+                <option value="">Original</option>
+                <option value="transpose=clock,">Rotate right</option>
+                <option value="transpose=cclock,">Rotate left</option>
+                <option value="hflip,">Mirror</option>
+              </select></label
+            >
+            <label>Export mode</label>
             <select id="mode" aria-label="Video workflow">
               <option value="720">Fast Pro · 720p</option>
               <option selected value="1080">Fast Pro · 1080p</option>
@@ -137,16 +172,17 @@
               especially at 4K.
             </p>
             <p>
-              AI processes the first 3 seconds at 12 fps with ESRGAN Slim.
-              Larger frames are fitted within 640 × 480 or 480 × 640 before AI
-              processing. Audio is retained.
+              AI processes the first 3 selected seconds at 12 fps with ESRGAN
+              Slim. Larger frames are fitted within 640 × 480 or 480 × 640
+              before AI processing. Audio is retained unless muted.
             </p>
           </div>
           <div hidden id="fit">
             <p id="dimensions"></p>
             <button id="resize">Fit photo to model</button>
           </div>
-          <button id="go" disabled>✦　Enhance photo</button
+          <button id="exportPhoto">Export photo without AI</button
+          ><button id="go" disabled>✦　Enhance photo</button
           ><a hidden id="save">Download</a>
           <button id="share" hidden>Share or save to device</button>
         </fieldset>
@@ -163,6 +199,198 @@
         </details>
         Local by default　·　No watermarks　·　No account required
       </footer>
+      <dialog id="studio" aria-labelledby="panelTitle">
+        <div class="row">
+          <h2 id="panelTitle"></h2>
+          <button id="dismiss" aria-label="Close">✕</button>
+        </div>
+        <p id="notice" role="status"></p>
+        <section id="cameraPanel" hidden>
+          <video hidden autoplay playsinline muted id="feed"></video
+          ><canvas id="live"></canvas>
+          <div class="actions">
+            <button id="flipCamera">Flip</button
+            ><select id="lens" aria-label="Face lens">
+              <option value="">No lens</option>
+              <option>Shades</option>
+              <option>Crown</option>
+              <option>Hearts</option>
+            </select>
+            <label><input type="checkbox" id="mic" /> Mic</label>
+          </div>
+          <div class="actions">
+            <button class="primary" id="snap">Take photo</button
+            ><button id="record">Record clip</button>
+          </div>
+          <p>
+            Clips stop at 30 seconds. Enable Mic before recording for sound.
+          </p>
+          <input id="native" type="file" hidden capture="environment" />
+          <div class="actions">
+            <button id="nativePhoto">Phone camera</button
+            ><button id="nativeVideo">Phone video</button>
+          </div>
+        </section>
+        <section id="editPanel" hidden>
+          <canvas id="art"></canvas>
+          <div class="actions">
+            <button id="rotate">Rotate ↻</button
+            ><button id="mirror">Flip</button>
+            <select id="crop" aria-label="Center crop">
+              <option value="0">Original</option>
+              <option value="1">Square</option>
+              <option value="0.5625">Story 9:16</option>
+              <option value="1.77777778">Wide 16:9</option>
+              <option value="0.8">Portrait 4:5</option>
+            </select>
+          </div>
+          <div class="actions">
+            <select id="brush" aria-label="Tool">
+              <option>Pen</option>
+              <option>Caption</option>
+              <option>Sticker</option>
+            </select>
+            <input
+              id="ink"
+              type="color"
+              value="#ffffff"
+              aria-label="Ink"
+            /><input
+              type="range"
+              id="weight"
+              aria-label="Size"
+              min="1"
+              max="20"
+              value="7"
+            />
+          </div>
+          <input
+            id="caption"
+            hidden
+            maxlength="80"
+            placeholder="Write a caption"
+            aria-label="Caption"
+          />
+          <div id="emoji" class="actions" hidden></div>
+          <p>
+            Draw on the picture or tap to place a caption or sticker. Crop and
+            rotation also transform your marks.
+          </p>
+          <div class="actions">
+            <button id="undo">Undo</button><button id="redo">Redo</button
+            ><button class="primary" id="apply">Apply edits</button>
+          </div>
+        </section>
+        <section id="generatePanel" hidden>
+          <label
+            >Generator<select id="generator">
+              <option value="local">SketchRNN · on device</option>
+              <option value="flux">FLUX.1 schnell · public Space</option>
+            </select></label
+          >
+          <div id="localGen">
+            <label
+              >Subject<select id="subject">
+                <option>cat</option>
+                <option>bird</option>
+                <option>flower</option>
+                <option>butterfly</option>
+              </select></label
+            >
+            <div class="actions">
+              <label
+                >Ink
+                <input type="color" id="lineColor" value="#202638" /></label
+              ><label
+                >Paper <input type="color" id="paper" value="#b9f6d0"
+              /></label>
+            </div>
+            <p>
+              A neural network draws a new sketch each time. The first use
+              downloads a 3 MB model.
+            </p>
+          </div>
+          <div id="remoteGen" hidden>
+            <label
+              >Image description<textarea
+                id="promptText"
+                maxlength="500"
+                placeholder="A glass greenhouse on the moon, warm sunrise"
+              ></textarea>
+            </label>
+            <p>
+              Generate sends only your prompt to Black Forest Labs’ public
+              Hugging Face Space. Free capacity varies. No existing photo is
+              uploaded.
+            </p>
+          </div>
+          <button class="primary" id="create">Generate image</button>
+        </section>
+        <section id="memoriesPanel" hidden>
+          <div class="actions">
+            <button id="storeMedia">Save current</button
+            ><button id="playStory">Play story</button
+            ><button id="storyExport">Export MP4</button>
+          </div>
+          <p>
+            Private to this browser. Select saved items for a story in
+            chronological order. MP4 stories use up to 8 items, four seconds per
+            photo and up to ten per clip, without sound. Clearing site data
+            removes these copies.
+          </p>
+          <div id="library"></div>
+          <div id="story" hidden></div>
+        </section>
+        <section id="connectPanel" hidden>
+          <p>
+            Private one-to-one session. Exchange codes through a trusted
+            channel. Both devices must stay online. Direct connections share
+            network addresses and work best on the same Wi-Fi. There is no
+            relay.
+          </p>
+          <div class="actions">
+            <button id="invite">Start session</button
+            ><button id="join">Join session</button>
+          </div>
+          <label
+            ><input type="checkbox" id="call" /> Include camera and microphone
+            when starting or joining a call</label
+          >
+          <label
+            >Incoming code<textarea
+              id="incoming"
+              placeholder="Paste your friend’s code"
+            ></textarea>
+          </label>
+          <button id="answer" hidden>Accept reply</button>
+          <label>Your code<textarea readonly id="outgoing"></textarea></label
+          ><button id="copyCode">Copy code</button>
+          <div class="actions">
+            <video id="friend" autoplay playsinline controls hidden></video>
+          </div>
+          <div id="chat" hidden>
+            <div id="messages" role="log"></div>
+            <form class="actions" id="send">
+              <input
+                id="textMsg"
+                autocomplete="off"
+                maxlength="1000"
+                aria-label="Message"
+                placeholder="Message"
+              /><button>Send</button>
+            </form>
+            <div class="actions">
+              <button id="sendPhoto">Send 10s photo</button
+              ><button id="pin">Share map pin</button>
+            </div>
+            <p>
+              Photos disappear from the conversation after ten seconds.
+              Recipients can save or capture them.
+            </p>
+          </div>
+          <button id="end" hidden>Disconnect</button>
+        </section>
+      </dialog>
     </main>
     <script type="module" src="app.js"></script>
   </body>

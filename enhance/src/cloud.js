@@ -22,3 +22,24 @@ export async function remote(input, face) {
     client.close();
   }
 }
+export async function generate(prompt) {
+  const host = "https://black-forest-labs-flux-1-schnell.hf.space";
+  const client = await Client.connect(host);
+  try {
+    const { data } = await client.predict("/infer", [
+      prompt,
+      0,
+      true,
+      768,
+      768,
+      4,
+    ]);
+    const url = new URL(data[0].url);
+    if (url.origin !== host) throw Error("Unexpected host");
+    const res = await fetch(url);
+    if (!res.ok) throw Error("Image unavailable");
+    return res.blob();
+  } finally {
+    client.close();
+  }
+}

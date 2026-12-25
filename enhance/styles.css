@@ -458,3 +458,182 @@ summary {
     display: none;
   }
 }
+#tools,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+#tools {
+  margin: -5px 0 18px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+#tools button {
+  background: #202626;
+  border: 1px solid var(--line);
+  min-height: 54px;
+  gap: 9px;
+  font-size: 14px;
+}
+#tools svg {
+  color: var(--mint);
+  width: 22px;
+  height: 22px;
+}
+dialog {
+  color: inherit;
+  background: #1a1e1e;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  width: min(550px, 96vw);
+  padding: 18px;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  background: #060c0ceb;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.actions > * {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+.actions button {
+  padding: 0 9px;
+}
+.actions label {
+  white-space: nowrap;
+}
+textarea,
+input[type="number"],
+#caption,
+#textMsg {
+  width: 100%;
+  padding: 11px;
+  border-radius: 9px;
+  background: #101414;
+  color: white;
+  font: 16px system-ui;
+  border: 1px solid var(--line);
+}
+textarea {
+  min-height: 86px;
+  resize: vertical;
+}
+input[type="color"] {
+  height: 44px;
+  background: none;
+  border: 0;
+}
+#art,
+#live {
+  width: auto;
+  max-height: 42vh;
+  margin: auto;
+  border-radius: 10px;
+}
+#art {
+  touch-action: none;
+  cursor: crosshair;
+}
+#live {
+  max-height: 50vh;
+}
+#notice {
+  color: var(--mint);
+  overflow-wrap: anywhere;
+}
+#exportPhoto,
+#create {
+  width: 100%;
+  margin-top: 15px;
+}
+.primary,
+.primary:hover {
+  background: var(--mint);
+  color: #10251b;
+}
+#emoji {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+#emoji button {
+  font-size: 24px;
+}
+#library {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+#library article {
+  min-width: 0;
+  border-radius: 10px;
+  background: #101414;
+  padding: 8px;
+}
+#library img,
+#library video {
+  width: 100%;
+  height: 140px;
+  object-fit: contain;
+}
+#library button {
+  font-size: 12px;
+  padding: 0 4px;
+}
+#story img,
+#story video,
+#friend,
+#messages img {
+  max-width: 100%;
+  max-height: 50vh;
+  display: block;
+  margin: auto;
+}
+#messages {
+  overflow: auto;
+  max-height: 28vh;
+  overflow-wrap: anywhere;
+}
+#messages a {
+  color: var(--mint);
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  #tools {
+    gap: 4px;
+    margin-bottom: 12px;
+  }
+  #tools button {
+    font: 500 clamp(10px, 2.8vw, 13px) system-ui;
+    flex-direction: column;
+    padding: 7px 0;
+    gap: 4px;
+  }
+  dialog {
+    padding: 12px;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+}
+#story a {
+  display: block;
+  padding: 14px;
+  color: var(--mint);
+  text-decoration: underline;
+}
+#story button {
+  margin: auto;
+}
+#story {
+  padding: 8px;
+  text-align: center;
+}

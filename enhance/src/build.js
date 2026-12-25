@@ -1,6 +1,10 @@
+copy("node_modules/@mediapipe/tasks-vision/wasm", "../vision", {
+  recursive: true,
+});
 import { build } from "esbuild";
 import { cpSync as copy } from "node:fs";
-for (const name of ["index.html","styles.css","manifest.json"]) copy(name,"../"+name);
+for (const name of ["index.html", "styles.css", "manifest.json"])
+  copy(name, "../" + name);
 for (const name of [
   "esrgan-slim",
   "esrgan-medium",
@@ -17,10 +21,7 @@ copy("node_modules/@ffmpeg/ffmpeg/dist/esm", "../ffmpeg", {
 });
 for (const suffix of ["", "-simd", "-threaded-simd"]) {
   const file = "tfjs-backend-wasm" + suffix + ".wasm";
-  copy(
-    "node_modules/@tensorflow/tfjs-backend-wasm/dist/" + file,
-    "../" + file,
-  );
+  copy("node_modules/@tensorflow/tfjs-backend-wasm/dist/" + file, "../" + file);
 }
 await build({
   entryPoints: ["app.js", "ai-photo.js"],
@@ -44,10 +45,12 @@ for (const name of [
   "styles.css",
   "index.html",
   "manifest.json",
-  "sw.js","sample.jpg","result.png",
+  "sw.js",
+  "sample.jpg",
+  "result.png",
   ...chunks,
 ])
-  version.update(readFileSync(name==="sw.js" ? name : "../" + name));
+  version.update(readFileSync(name === "sw.js" ? name : "../" + name));
 writeFileSync(
   "../sw.js",
   readFileSync("sw.js", "utf8")

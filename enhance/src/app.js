@@ -1,3 +1,4 @@
+import { studio } from "./studio.js";
 import { decodeImage, drawPhoto } from "./media.js";
 import { tune } from "./pixel-kernels.js";
 const $ = (id) => document.getElementById(id);
@@ -45,11 +46,17 @@ function lock(value) {
   busy = value;
   if (!value) go.textContent = video ? "✦　Enhance video" : "✦　Enhance photo";
   file.disabled = value;
+  for (const btn of $("tools").children) btn.disabled = value;
+  $("toolEdit").disabled = value || !source;
+  $("exportPhoto").hidden = video;
+  $("exportPhoto").disabled = value || !source;
   document.querySelector("fieldset").disabled = value;
   for (const id of ["photo", "video", "open"]) $(id).disabled = value;
   checkFit();
 }
+let exported;
 function clear() {
+  exported = null;
   $("share").hidden = true;
   $("share").onclick = null;
   $("after").removeAttribute("src");
@@ -137,6 +144,8 @@ async function load(input) {
   player.load();
   player.hidden = $("empty").hidden = true;
   $("size").textContent = "";
+  $("cloud").checked = false;
+  $("online").hidden = true;
   $("name").textContent =
     input?.name || (video ? "Video" : "Alpine lake · Sample");
   try {
@@ -163,13 +172,20 @@ async function load(input) {
         player.load();
       });
       player.onloadedmetadata = player.onerror = null;
-      if (!player.videoWidth || !Number.isFinite(player.duration))
-        throw Error("Choose a playable video clip.");
+      if (!player.videoWidth) throw Error("Choose a playable video clip.");
       metadata = {
         videoWidth: player.videoWidth,
         videoHeight: player.videoHeight,
-        duration: player.duration,
+        duration: Number.isFinite(player.duration) ? player.duration : 30,
       };
+      $("start").value = 0;
+      $("finish").value = "";
+      $("finish").placeholder = Number.isFinite(player.duration)
+        ? player.duration.toFixed(2)
+        : "End";
+      $("speed").value = "1";
+      $("turn").value = "";
+      $("mute").checked = false;
       player.hidden = false;
       $("size").textContent = player.videoWidth + " × " + player.videoHeight;
     } else {
@@ -198,18 +214,38 @@ async function load(input) {
     lock(false);
   }
 }
+function switchMode(id, input) {
+  video = id === "video";
+  $("photo").setAttribute("aria-pressed", !video);
+  $("video").setAttribute("aria-pressed", video);
+  $("compare").hidden = $("photos").hidden = video;
+  $("videos").hidden = !video;
+  file.accept = id === "photo" ? "image/*" : "video/*";
+  $("open").lastChild.textContent = "Upload " + id;
+  go.textContent = "✦　Enhance " + id;
+  return load(input);
+}
+
 for (const id of ["photo", "video"])
   $(id).onclick = () => {
-    video = id === "video";
-    $("photo").setAttribute("aria-pressed", !video);
-    $("video").setAttribute("aria-pressed", video);
-    $("compare").hidden = $("photos").hidden = video;
-    $("videos").hidden = !video;
-    file.accept = id === "photo" ? "image/*" : "video/*";
-    $("open").lastChild.textContent = "Upload " + id;
-    go.textContent = "✦　Enhance " + id;
-    load();
+    if (video !== (id === "video")) switchMode(id);
   };
+studio(
+  () => ({
+    photo: !video && source ? canvas : null,
+    input: source
+      ? async () => {
+          if (exported) return exported;
+          if (video) return source;
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve));
+          if (!blob) throw Error("Canvas unavailable");
+          return new File([blob], "Photo.png", { type: blob.type });
+        }
+      : null,
+  }),
+  (input) =>
+    switchMode(input.type.startsWith("video/") ? "video" : "photo", input),
+);
 $("open").onclick = $("empty").onclick = () => file.click();
 file.onchange = () => {
   if (file.files.length) load(file.files[0]);
@@ -220,7 +256,9 @@ document.ondrop = (e) => {
   e.preventDefault();
   if (!busy && e.dataTransfer.files.length) load(e.dataTransfer.files[0]);
 };
-go.onclick = async () => {
+go.onclick = () => processMedia(false);
+$("exportPhoto").onclick = () => processMedia(true);
+async function processMedia(manual) {
   lock(true);
   clear();
   let engine,
@@ -232,10 +270,18 @@ go.onclick = async () => {
       player.pause();
       blob = await (
         await import("./video-engine.js")
-      ).render(source, metadata, $("mode").value, status);
+      ).render(source, metadata, $("mode").value, status, {
+        start: +$("start").value,
+        end: $("finish").value ? +$("finish").value : null,
+        mute: $("mute").checked,
+        speed: +$("speed").value,
+        turn: $("turn").value,
+      });
     } else {
       let out;
-      if ($("cloud").checked) {
+      if (manual)
+        out = drawPhoto(canvas, document.createElement("canvas"), maxPixels);
+      else if ($("cloud").checked) {
         status("Connecting to public Space…", 0);
         try {
           const { remote } = await import("./cloud.js");
@@ -287,6 +333,7 @@ go.onclick = async () => {
     save.href = URL.createObjectURL(blob);
     save.download = "StudyFrog." + ext;
     save.textContent = "Download " + ext.toUpperCase();
+    exported = new File([blob], save.download, { type: blob.type });
     save.hidden = false;
     offerShare(blob);
     if (video) player.src = save.href;
@@ -298,6 +345,6 @@ go.onclick = async () => {
     lock(false);
     await engine?.dispose();
   }
-};
+}
 load();
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
