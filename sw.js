@@ -1,13 +1,50 @@
-const CACHE='study-frog-web-v6';
-const FILES=['./','./index.html','./web/styles.css','./web/app.js','./web/science.mjs','./web/local-engine/ui.js','./web/local-engine/learning.js','./manifest.webmanifest','./content/study-catalog.json','./branding/studyfrog-icon-192.png','./branding/studyfrog-icon-512.png'];
-const STATIC=new Set(FILES.map(path=>new URL(path,self.location.href).href));
-self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('study-frog-web-')&&key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
-// Never cache prompts, OCR, health, job history, generated images or videos.
-self.addEventListener('fetch',event=>{
- if(event.request.method!=='GET'||!STATIC.has(event.request.url))return;
- event.respondWith(fetch(event.request).then(response=>{
-  if(response.ok){const copy=response.clone();event.waitUntil(caches.open(CACHE).then(cache=>cache.put(event.request,copy)));}
-  return response;
- }).catch(()=>caches.match(event.request)));
-});
+const cacheName = "study-frog-web-v7";
+const shell = [
+  "__CHUNKS__",
+  "./",
+  "index.html",
+  "styles.css",
+  "app.js",
+  "manifest.json",
+  "sample.jpg",
+  "result.png",
+  "branding/studyfrog-icon-192.png",
+  "branding/studyfrog-icon-512.png",
+  "study.html",
+  "web/styles.css",
+  "web/app.js",
+  "web/science.mjs",
+  "web/local-engine/ui.js",
+  "web/local-engine/learning.js",
+  "manifest.webmanifest",
+  "content/study-catalog.json",
+];
+const urls = new Set(shell.map((p) => new URL(p, self.location.href).href));
+self.oninstall = (e) =>
+  e.waitUntil(
+    caches
+      .open(cacheName)
+      .then((c) => c.addAll(shell))
+      .then(() => self.skipWaiting()),
+  );
+self.onactivate = (e) =>
+  e.waitUntil(
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((k) => k.startsWith("study-frog-web-") && k !== cacheName)
+            .map((k) => caches.delete(k)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+self.onfetch = (e) => {
+  if (e.request.method === "GET" && urls.has(e.request.url))
+    e.respondWith(
+      caches
+        .open(cacheName)
+        .then(async (c) => (await c.match(e.request)) || fetch(e.request)),
+    );
+};

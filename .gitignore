@@ -30,3 +30,6 @@ app/src/androidTest/assets/phone-source.mp4
 app/src/androidTest/assets/phone-silent.mp4
 ios/NativeFixtures/
 app/src/androidTest/assets/phone-portrait.mp4
+
+/node_modules/
+/dist/
