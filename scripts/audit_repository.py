@@ -1,10 +1,10 @@
-"""Read-only integration checks. Run from any directory with Python 3; requires git."""
+"""Read-only integration checks. Run from any directory with Python 3."""
 from collections import defaultdict
 from pathlib import Path
 import json
 import re
 import struct
-import subprocess
+from repository_files import names as repository_names
 import xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -14,7 +14,7 @@ def audit():
     def check(condition,name):
         if not condition: raise AssertionError(name)
         checks.append(name)
-    names=sorted(set(subprocess.check_output(['git','ls-files','--cached','--others','--exclude-standard'],cwd=ROOT,text=True).splitlines()))
+    names=repository_names(ROOT)
     paths=[ROOT/name for name in names if (ROOT/name).is_file()]
     sources={}
     for path in paths:
