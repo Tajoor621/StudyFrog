@@ -11,6 +11,7 @@ credits are added. Models, compatible hardware and electricity remain necessary.
    local weights and install FFmpeg for video.
 2. Set `STUDYFORGE_TOKEN` to the same long random token in the engine and bridge
    terminals. Run `python engine/server.py` in the model environment.
+   Alternatively start the engine without a token and load its private file in the bridge shell with `export STUDYFORGE_TOKEN="$(cat engine/data/session.token)"`. Adjust the path for custom data directories. Only the path appears in engine output. Restart the bridge with the new value after each rotation.
 3. In another terminal, with that token set, run:
 
    ```bash
