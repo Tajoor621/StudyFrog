@@ -557,6 +557,7 @@ studio-next/
       video-extension-plan.ts
       video-extension.ts
       video-waterfall.ts
+  next.config.mjs
   package-lock.json
   package.json
   postcss.config.mjs
