@@ -239,17 +239,13 @@ engine/
   video_remix.py
 enhance/
   README.md
-  __vite-browser-external-Cgmn0awE-5LGLJHIK.js
   __vite-browser-external-Cgmn0awE-Q64B47ST.js
   ai-photo.js
   app.js
   chunk-ABFOBWE6.js
   chunk-AUWRTH4P.js
   chunk-OOJM4CTU.js
-  chunk-YYLVNJIN.js
-  cloud-2NZKTKIC.js
   cloud-7BWNHQN5.js
-  cloud-HYAOVZD7.js
   core/
     ffmpeg-core.js
     ffmpeg-core.wasm
@@ -271,6 +267,7 @@ enhance/
     utils.js
     worker.d.ts
     worker.js
+  generated-files.txt
   index.html
   licenses/
     client.txt
@@ -323,8 +320,6 @@ enhance/
   tfjs-backend-wasm-simd.wasm
   tfjs-backend-wasm-threaded-simd.wasm
   tfjs-backend-wasm.wasm
-  video-engine-IT7T235D.js
-  video-engine-VGUD5IHF.js
   video-engine-XXQ5G2XO.js
   vision/
     vision_wasm_internal.js
