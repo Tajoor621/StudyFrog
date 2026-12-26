@@ -69,6 +69,11 @@ app/
               ForgeCanvas.kt
               MainActivity.kt
               RevealVideo.kt
+              StudioEngine.kt
+              StudioGeneration.kt
+              StudioLayers.kt
+              StudioProjects.kt
+              StudioVideo.kt
               editor/
                 CanvasGeometry.kt
                 DocumentCodec.kt
