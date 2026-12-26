@@ -24,7 +24,18 @@ jobs:
     - name: Lint, JVM tests, test APK compilation and release assembly
       run: 'chmod +x gradlew
 
-        ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebugAndroidTest assembleRelease bundleRelease -PfirebaseEnabled=false'
+        ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease bundleRelease -PfirebaseEnabled=false'
+    - name: Measure Kotlin JVM line coverage
+      run: |
+        ./gradlew --no-daemon debugJvmCoverage -PfirebaseEnabled=false
+        python3 - <<'PY'
+        import xml.etree.ElementTree as ET
+        root = ET.parse('app/build/reports/jacoco/debug-jvm.xml')
+        lines = root.find("./counter[@type='LINE']")
+        covered = int(lines.get('covered'))
+        total = covered + int(lines.get('missed'))
+        print(f"Kotlin JVM line coverage {covered}/{total} ({covered/total:.2%})")
+        PY
     - name: Obtain pinned bundletool
       run: curl -fL --retry 3 https://github.com/google/bundletool/releases/download/1.18.2/bundletool-all-1.18.2.jar -o "$RUNNER_TEMP/bundletool.jar"
     - name: Create ephemeral packaging-test key
