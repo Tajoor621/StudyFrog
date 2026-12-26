@@ -9,11 +9,28 @@ A workflow definition is not a passing result.
 - The [journal emulator run](https://github.com/Tajoor621/StudyFrog/actions/runs/42012904164) passed journal and remix cases but failed Science Explorer window focus. The follow-up readiness change did not resolve it.
 - [0.11.0 record](https://github.com/Tajoor621/StudyFrog/blob/3bf60562c9119e0d52463cfdd9d957213185d26e/VALIDATION.md). None of these runs validate the current audit revision.
 
+## Audit CI at `2279e9b8050160b3881ad15d4aa462f6945ecf30`
+
+- [Integrity](https://github.com/Tajoor621/StudyFrog/actions/runs/51915806640), [Studio](https://github.com/Tajoor621/StudyFrog/actions/runs/51915806628), [Windows companion](https://github.com/Tajoor621/StudyFrog/actions/runs/51915806638) and [engine and browser integration](https://github.com/Tajoor621/StudyFrog/actions/runs/51915806646/job/160511325843) passed. The [iOS run](https://github.com/Tajoor621/StudyFrog/actions/runs/51915806632) was cancelled.
+- At [51fe8d6](https://github.com/Tajoor621/StudyFrog/actions/runs/51913702349/job/160504614980) Android lint, unit tests and assembly succeeded. Gradle rejected the coverage task during configuration, skipping the emulator. The follow-up reads the JaCoCo file directly and separates emulator scheduling.
+
 ## Audit work run locally
 
 - Node 24, Studio at `ce8919e`. The [Studio workflow](.github/workflows/studio-next.yml) runs the same test modules as `npm test`. The historical 22 tests plus two new authorization tests passed locally. The webpack production build succeeded. Without a configured authorizer, production startup exited 1. Some tests use simulated model and Supabase responses.
 - The repository audit ran from a Git worktree and an extracted archive without Git metadata. Static checks do not establish runtime safety or inference quality.
 - The enhancer rebuild identified six stale bundles. A second build after removal matched the inventory.
+
+- At `2279e9b` the repository check, 18 tooling tests, 7 web Python tests, Node science, worker and storage tests, engine suite (52 collected, one optional smoke test skipped), checksums, audit and generated tree check passed. An earlier concurrent run hit OCR timeouts and a checksum regeneration race. Isolated reruns passed. The local Android SDK was unavailable and the Gradle distribution download failed.
+- The root and enhancer HTML from live Pages matched the checked-in entry points. This checks existing publication only. Deployment of the review branch and future external asset delivery remain unverified.
+
+## Coverage
+
+Engine at `51fe8d6`, coverage.py 7.18.0, **1,219 of 1,449 executable statements (84.13%)** across 11 tracked production Python modules. One optional smoke test skipped. Run from `engine/` with dependencies installed.
+
+```sh
+python3 -m coverage run --source=. --omit='test_*.py,*/test_*.py' -m unittest discover -s . -p 'test_*.py'
+python3 -m coverage report --precision=2 $(git ls-files '*.py' | grep -vE '(^|/)test_|/tests/')
+```
 
 ## Pending validation
 
