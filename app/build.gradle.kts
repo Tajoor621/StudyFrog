@@ -131,7 +131,7 @@ dependencies {
 jacoco { toolVersion = "0.8.12" }
 tasks.register<JacocoReport>("debugJvmCoverage") {
     dependsOn("testDebugUnitTest")
-    executionData(tasks.withType<Test>().matching { it.name == "testDebugUnitTest" })
+    executionData(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec").get().asFile)
     classDirectories.from(layout.buildDirectory.dir("tmp/kotlin-classes/debug"))
     sourceDirectories.from("src/main/java")
     reports {
