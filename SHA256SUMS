@@ -14,7 +14,7 @@ ecb702c2cbe22cd251db12314e036b4b0218f1f8d9b82f6f73156498b51bf22b  NOTICE
 e73089528e6a2d7a594f2db2cf451dae99ad09609aa95625feeac4dbdee0bb1a  PROJECT_TREE.md
 553176cce2c67ac63be7eeef06bf349a254abf0f3cb899b0ae13d039d6c8cdc2  README.md
 4dd53fe352a1066c6d5d4ef288a6934154594df93ef20c245efd15423061d463  VALIDATION.md
-55c3bf36b99c4c980796eb844e56a72ac7ed111f9cfe68784b647b9e275e0954  app/build.gradle.kts
+a593a52464863f8acec3509aa00090b38898851fb8d85da0902accc310627896  app/build.gradle.kts
 006061068c5e27925097604288d1562f4498bae95e65afdeeb3b7c87d1979b80  app/proguard-rules.pro
 b3988c9a35d44559bad43534dba0e603cf63ff7bffc7c076683fd9f25438d800  app/src/androidTest/assets/portable-project-v1.json
 c74e1e8aead0f0b971c1e9feb372427b154890a92cceb157eb497fe229dbe68d  app/src/androidTest/java/com/scenio/mth/features/AccessibilityTest.kt
@@ -72,7 +72,7 @@ da8c3a2f9d19ed18bc94b97b7bb925ab3d789e6a202b8aa15e56fc10de97463f  app/src/main/j
 4eec380eff25f5a97ec967edc422ebcebc5fa78af275db6bde4492c21ce37962  app/src/main/java/com/scenio/mth/features/ui/BrandHeader.kt
 647048d0b363bb3d553fc24896d41134379c01ca040246df1b5d23742b0929d7  app/src/main/java/com/scenio/mth/features/ui/FeatureViewModel.kt
 dc7c5f7eec7bd038d284b69ee9d20b159a4bea401bbc628b5bc055a6d5d3df70  app/src/main/java/com/scenio/mth/features/ui/OnboardingScreen.kt
-62f21af3af212f5321fec6ccceb7b8e2543d18336f743c9e486c3b8d17dbc7d8  app/src/main/java/com/scenio/mth/features/ui/SettingsScreen.kt
+42584b3a78663ed7c03dc15cbd5b7449d37acb85fc8c1c685956fc7e05b3022b  app/src/main/java/com/scenio/mth/features/ui/SettingsScreen.kt
 28cd7964e37d22b792458f180d61c3012b2106be60e1c475648235a275081a68  app/src/main/java/com/scenio/mth/features/ui/StudyForgeTheme.kt
 6c4a83918bbf636904f6a5da94a9910797c9073cf8be0f0a1d300e446c66ceac  app/src/main/java/com/scenio/mth/generation/GenerationProfile.kt
 c4f32810ed5c16ef0621b9bb887dc73a172bbc5c6920024654bb68fd01e5007c  app/src/main/java/com/scenio/mth/generation/ProfileCodec.kt

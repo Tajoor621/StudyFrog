@@ -133,7 +133,7 @@ jacoco { toolVersion = "0.8.14" }
 tasks.register<JacocoReport>("debugJvmCoverage") {
     dependsOn("testDebugUnitTest")
     executionData(fileTree(layout.buildDirectory) { include("**/testDebugUnitTest.exec") })
-    classDirectories.from(layout.buildDirectory.dir("tmp/kotlin-classes/debug"))
+    classDirectories.from(tasks.named<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>("compileDebugKotlin").flatMap { it.destinationDirectory })
     sourceDirectories.from("src/main/java")
     reports {
         xml.required.set(true)

@@ -47,10 +47,11 @@ fun PreferenceSwitch(label: String, value: Boolean, enabled: Boolean = true,
 fun SettingsScreen(settings: FeatureSettings, vm: FeatureViewModel, busy: Boolean,
                    onBack: () -> Unit) {
     val context = LocalContext.current
+    val permissionDenied = stringResource(R.string.sf_permission_denied)
     val notifications = NotificationManagerCompat.from(context)
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted && notifications.areNotificationsEnabled()) vm.reminders(true)
-        else vm.message(context.getString(R.string.sf_permission_denied))
+        else vm.message(permissionDenied)
     }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -83,7 +84,7 @@ fun SettingsScreen(settings: FeatureSettings, vm: FeatureViewModel, busy: Boolea
                     Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
                     permission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 notifications.areNotificationsEnabled() -> vm.reminders(true)
-                else -> vm.message(context.getString(R.string.sf_permission_denied))
+                else -> vm.message(permissionDenied)
             }
         }
         TextButton(onClick = {
@@ -93,7 +94,7 @@ fun SettingsScreen(settings: FeatureSettings, vm: FeatureViewModel, busy: Boolea
             } else Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
                 Uri.parse("package:${context.packageName}"))
             try { context.startActivity(intent) }
-            catch (_: ActivityNotFoundException) { vm.message(context.getString(R.string.sf_permission_denied)) }
+            catch (_: ActivityNotFoundException) { vm.message(permissionDenied) }
         }) { Text(stringResource(R.string.sf_notification_settings)) }
         Text(stringResource(R.string.sf_telemetry_explanation))
         if (!BuildConfig.FIREBASE_ENABLED) Text(stringResource(R.string.sf_telemetry_unavailable))
