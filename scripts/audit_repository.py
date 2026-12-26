@@ -46,7 +46,7 @@ def audit():
     check(app.get(android+'extractNativeLibs')=='true','Base native extraction is enabled')
     check('split' not in manifest.attrib and 'splitTypes' not in manifest.attrib,'No source-generated split metadata')
     gradle=sources['app/build.gradle.kts'];plugins=sources['build.gradle.kts'];ios=sources['ios/project.yml']
-    for value in ['applicationId = "com.scenio.mth"','namespace = "com.scenio.mth"','minSdk = 24','targetSdk = 35','compileSdk = 35','useLegacyPackaging = true','"arm64-v8a", "x86_64"']:
+    for value in ['applicationId = "com.scenio.mth"','namespace = "com.scenio.mth"','minSdk = 24','targetSdk = 35','compileSdk = 37','useLegacyPackaging = true','"arm64-v8a", "x86_64"']:
         check(value in gradle,'Android invariant: '+value)
     version=re.search(r'versionName = "([^"]+)"',gradle)[1];code=re.search(r'versionCode = (\d+)',gradle)[1]
     check('MARKETING_VERSION: '+version in ios and 'CURRENT_PROJECT_VERSION: '+code in ios,'Android/iOS version alignment')

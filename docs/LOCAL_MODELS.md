@@ -32,7 +32,7 @@ you explicitly submit a computer job. The runtime is not a safety classifier.
 
 ## Android commands
 
-Use JDK 17, SDK 35, Build Tools 35.0.0, NDK 27.2.12479018, CMake 3.22.1.
+Use JDK 17, SDK 37, Build Tools 36.0.0, NDK 27.2.12479018, CMake 3.22.1.
 Initial source/dependency downloads require internet; prepared inference is offline.
 
 ```bash

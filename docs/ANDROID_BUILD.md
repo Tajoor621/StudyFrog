@@ -2,8 +2,8 @@
 
 ## Prerequisites
 
-Use Android Studio's free SDK Manager to install Android SDK 35,
-Build Tools 35.0.0, NDK 27.2.12479018 and CMake 3.22.1. Use JDK 17.
+Use Android Studio's free SDK Manager to install Android SDK 37,
+Build Tools 36.0.0, NDK 27.2.12479018 and CMake 3.22.1. Use JDK 17.
 The official Gradle 8.9 wrapper JAR is bundled. Its first run downloads Gradle;
 initial dependency resolution also needs internet. Cached builds can use
 `./gradlew --offline :app:bundleRelease` after the first successful build.
@@ -49,7 +49,7 @@ java -jar "$BUNDLETOOL_JAR" build-apks \
   --ks-pass="file:$password_dir/store" --key-pass="file:$password_dir/key"
 unzip app.apks -d apks
 python3 scripts/verify_splits.py apks \
-  --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+  --aapt2 "$ANDROID_HOME/build-tools/36.0.0/aapt2"
 ```
 
 Alternatively, after setting those variables: `bash scripts/build-apks.sh`.
@@ -75,9 +75,9 @@ explicit signing command above.
 For the usual output filenames, the working inspection commands are:
 
 ```bash
-"$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree \
+"$ANDROID_HOME/build-tools/36.0.0/aapt2" dump xmltree \
   apks/splits/base-xxhdpi.apk --file AndroidManifest.xml
-"$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree \
+"$ANDROID_HOME/build-tools/36.0.0/aapt2" dump xmltree \
   apks/splits/base-master.apk --file AndroidManifest.xml
 ```
 

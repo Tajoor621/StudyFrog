@@ -68,7 +68,7 @@ Version 0.7.0 adds [local photo depth and body-pose preparation and reviewed OCR
 
 ## Build locally
 
-Open the repository in Android Studio. Install SDK 35, Build Tools 35.0.0, NDK 27.2.12479018, and CMake 3.22.1. Select JDK 17.
+Open the repository in Android Studio. Install SDK 37, Build Tools 36.0.0, NDK 27.2.12479018, and CMake 3.22.1. Select JDK 17.
 
 ```bash
 chmod +x gradlew

@@ -16,6 +16,6 @@ printf '%s' "$SF_KEY_PASSWORD" > "$password_dir/key"
 java -jar "$BUNDLETOOL_JAR" build-apks   --bundle=app/build/outputs/bundle/release/app-release.aab   --output=studyforge.apks --mode=default --overwrite   --ks="$SF_KEYSTORE_PATH" --ks-key-alias="$SF_KEY_ALIAS"   --ks-pass="file:$password_dir/store" --key-pass="file:$password_dir/key"
 unzip -q -o studyforge.apks -d split-inspection
 find split-inspection -name '*.apk' -print
-"$ANDROID_HOME/build-tools/35.0.0/aapt2" dump xmltree   split-inspection/splits/base-master.apk --file AndroidManifest.xml
-"$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs   app/build/outputs/apk/release/app-release.apk
+"$ANDROID_HOME/build-tools/36.0.0/aapt2" dump xmltree   split-inspection/splits/base-master.apk --file AndroidManifest.xml
+"$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs   app/build/outputs/apk/release/app-release.apk
 java -jar "$BUNDLETOOL_JAR" install-apks --apks=studyforge.apks

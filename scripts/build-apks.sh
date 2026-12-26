@@ -21,4 +21,4 @@ java -jar "$BUNDLETOOL_JAR" build-apks \
   --ks-pass="file:$password_dir/store" --key-pass="file:$password_dir/key"
 rm -rf apks
 unzip -q app.apks -d apks
-python3 scripts/verify_splits.py apks --aapt2 "$ANDROID_HOME/build-tools/35.0.0/aapt2"
+python3 scripts/verify_splits.py apks --aapt2 "$ANDROID_HOME/build-tools/36.0.0/aapt2"

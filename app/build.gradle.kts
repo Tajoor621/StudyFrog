@@ -30,7 +30,7 @@ check(!requireSigning || signingReady) { "Signed release requested without compl
 android {
     buildTypes.getByName("debug").enableUnitTestCoverage = true
     namespace = "com.scenio.mth"
-    compileSdk = 35
+    compileSdk = 37
     ndkVersion = "27.2.12479018"
     defaultConfig {
         applicationId = "com.scenio.mth"
@@ -60,7 +60,7 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    kotlinOptions { jvmTarget = "17" }
+
     packaging {
         jniLibs { useLegacyPackaging = true }
         resources { excludes += setOf("META-INF/LICENSE.md", "META-INF/LICENSE-notice.md") }
@@ -100,18 +100,18 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.8.7")
-    implementation("androidx.room:room-runtime:2.7.2")
-    implementation("androidx.room:room-ktx:2.7.2")
-    ksp("androidx.room:room-compiler:2.7.2")
+    implementation("androidx.room:room-runtime:2.8.4")
+    implementation("androidx.room:room-ktx:2.8.4")
+    ksp("androidx.room:room-compiler:2.8.4")
     implementation("androidx.datastore:datastore-preferences:1.1.7")
     implementation("androidx.work:work-runtime-ktx:2.10.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
     implementation(platform("com.google.firebase:firebase-bom:33.9.0"))
     implementation("com.google.firebase:firebase-crashlytics")
     implementation("com.google.firebase:firebase-analytics")
-    testImplementation("org.junit.jupiter:junit-jupiter:5.11.4")
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
     testImplementation("junit:junit:4.13.2")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:1.11.4")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
     // Preserve execution of any existing JUnit4 JVM tests.
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:6.1.3")
     testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
@@ -121,7 +121,7 @@ dependencies {
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
     androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
-    androidTestImplementation("androidx.room:room-testing:2.7.2")
+    androidTestImplementation("androidx.room:room-testing:2.8.4")
     androidTestImplementation("androidx.work:work-testing:2.10.0")
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
@@ -129,7 +129,7 @@ dependencies {
 }
 
 // Measure only production Kotlin lines exercised by the debug JVM suite.
-jacoco { toolVersion = "0.8.12" }
+jacoco { toolVersion = "0.8.14" }
 tasks.register<JacocoReport>("debugJvmCoverage") {
     dependsOn("testDebugUnitTest")
     executionData(fileTree(layout.buildDirectory) { include("**/testDebugUnitTest.exec") })
