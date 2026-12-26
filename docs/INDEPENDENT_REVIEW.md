@@ -1,10 +1,8 @@
 # Independent review and evidence gate
 
-No independent scientist, safeguarding reviewer or physical-device operator has
-reviewed this revision through this workflow. All production review/evidence
-lists start empty. Automated tests and this assistant's code review are not
-independent approvals. Volunteer qualified reviewers can use this pack without
-a paid review service. No person has been contacted or assigned automatically.
+Independent approvals remain pending validation. Consult the [validation record](../VALIDATION.md)
+and [gap register](REMAINING_GAPS.md) for status. This document defines review procedures only.
+Automated tests cannot confer independent approval.
 
 ## Science pack
 
