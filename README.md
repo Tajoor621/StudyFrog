@@ -128,3 +128,5 @@ Source code is Apache-2.0. Third-party tools and model weights keep their own li
 ## Audit and branding
 
 See [the professional audit](docs/AUDIT.md) for corrected defects, validation, and remaining release blockers. The supplied artwork is in `branding/`, with launcher-safe crops and Android and iOS assets. The public product name is Study Frog. Some in-app strings and internal targets still say StudyForge. Regenerate launcher crops from the original file with `python scripts/generate_branding.py` after installing `engine/requirements.txt`.
+
+Edit shared JSON only in `content/`. Run `python3 scripts/sync_content.py` to regenerate the Android and iOS copies.

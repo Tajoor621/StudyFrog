@@ -512,6 +512,7 @@ scripts/
   release_readiness.py
   repository_files.py
   start-windows.ps1
+  sync_content.py
   test_manifest_attributes.py
   test_portable_project.py
   test_release_readiness.py
