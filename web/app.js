@@ -1,3 +1,4 @@
+import {read, message, update, prepend, checkCapacity} from './storage.mjs';
 import {generationPrompt, paintDiagram, studyPath, validateCatalog} from './science.mjs';
 
 const $ = id => document.getElementById(id);
@@ -14,7 +15,7 @@ let dirty = false;
 let tool = 'pointer';
 let stroke = null;
 let lastPoint = null;
-const key = 'studyfrog.projects.v1';
+
 const themeKey = 'studyfrog.appearance.v1';
 const scienceKey = 'studyfrog.science.v1';
 const styles = ['', 'Scientific diagram', 'Realistic', 'Sketch', 'Minimal'];
@@ -125,20 +126,20 @@ $('export').onclick = () => {
   status('PNG exported.');
 };
 
-function read() {
-  try { return JSON.parse(localStorage.getItem(key) || '[]'); }
-  catch { return []; }
-}
-
-function write(projects) {
-  localStorage.setItem(key, JSON.stringify(projects.slice(0, 12)));
+function changeProjects(change, success) {
+  try {
+    change();
+    renderProjects();
+    status(success);
+  } catch (error) { status(message(error)); }
 }
 
 function renderProjects() {
   const root = $('projectList');
   root.replaceChildren();
   const query = ($('projectSearch')?.value || '').trim().toLowerCase();
-  const saved = read();
+  let saved;
+  try { saved = read(); } catch { root.textContent = 'Cannot read saved projects.'; return; }
   const projects = saved.filter(project => !query || `${project.title} ${project.prompt || ''}`.toLowerCase().includes(query));
   if (!saved.length) {
     root.textContent = 'No saved projects yet.';
@@ -182,24 +183,14 @@ function renderProjects() {
     rename.onclick = () => {
       const titleText = prompt('Rename project?', project.title)?.trim();
       if (!titleText) return;
-      write(read().map(item => item.id === project.id ? {...item, title: titleText.slice(0, 80)} : item));
-      renderProjects();
-      status('Project renamed.');
+      changeProjects(() => update(items => items.map(item => item.id === project.id ? {...item, title: titleText.slice(0, 80)} : item)), 'Project renamed.');
     };
     const duplicate = document.createElement('button');
     duplicate.type = 'button';
     duplicate.textContent = 'Duplicate';
     duplicate.setAttribute('aria-label', `Duplicate ${project.title}`);
     duplicate.onclick = () => {
-      try {
-        const projects = read();
-        projects.unshift({...project, id: Date.now(), title: `${project.title} copy`.slice(0, 80)});
-        write(projects);
-        renderProjects();
-        status('Project duplicated.');
-      } catch {
-        status('Browser storage full. Export your PNG and remove old projects.');
-      }
+      changeProjects(() => prepend([{...project, id: Date.now(), title: `${project.title} copy`.slice(0, 80)}]), 'Project duplicated.');
     };
     const del = document.createElement('button');
     del.type = 'button';
@@ -207,9 +198,7 @@ function renderProjects() {
     del.setAttribute('aria-label', `Delete ${project.title}`);
     del.onclick = () => {
       if (!confirm('Delete this local project?')) return;
-      write(read().filter(item => item.id !== project.id));
-      renderProjects();
-      status('Project deleted.');
+      changeProjects(() => update(items => items.filter(item => item.id !== project.id)), 'Project deleted.');
     };
     const actions = document.createElement('div');
     actions.className = 'actions';
@@ -222,24 +211,17 @@ function renderProjects() {
 $('projectSearch').addEventListener('input', renderProjects);
 
 $('save').onclick = () => {
+  try { checkCapacity(1); } catch (error) { return status(message(error)); }
   const title = prompt('Project name?', 'Untitled study')?.trim();
   if (!title) return;
-  try {
-    const projects = read();
-    projects.unshift({
+  changeProjects(() => prepend([{
       id: Date.now(),
       title: title.slice(0, 80),
       prompt: $('prompt').value,
       negative: $('negative').value,
       style: $('style').value,
       image: canvas.toDataURL('image/png')
-    });
-    write(projects);
-    status('Saved locally.');
-    renderProjects();
-  } catch {
-    status('Browser storage full. Export your PNG and remove old projects.');
-  }
+    }]), 'Saved locally.');
 };
 
 function download(filename, href) {
@@ -250,7 +232,8 @@ function download(filename, href) {
 }
 
 $('exportProjects').onclick = () => {
-  const projects = read();
+  let projects;
+  try { projects = read(); } catch { return status('Cannot read saved projects.'); }
   if (!projects.length) return status('No saved projects to export.');
   const url = URL.createObjectURL(new Blob([JSON.stringify(projects)], {type: 'application/json'}));
   download('study-frog-projects.json', url);
@@ -272,7 +255,7 @@ $('importProjects').addEventListener('change', async event => {
   try {
     const data = JSON.parse(await file.text());
     if (!Array.isArray(data)) throw new Error('invalid');
-    const incoming = data.filter(validProject).slice(0, 12).map(project => ({
+    const incoming = data.filter(validProject).map(project => ({
       id: Number.isFinite(project.id) ? project.id : Date.now() + Math.floor(Math.random() * 1000),
       title: String(project.title).trim().slice(0, 80),
       prompt: String(project.prompt || '').slice(0, 4000),
@@ -281,18 +264,9 @@ $('importProjects').addEventListener('change', async event => {
       image: project.image
     }));
     if (!incoming.length) return status('No PNG projects found in that backup.');
-    if (!confirm(`Import ${incoming.length} project${incoming.length === 1 ? '' : 's'} into this browser?`)) return;
-    const seen = new Set();
-    const merged = [];
-    for (const project of [...incoming, ...read()]) {
-      if (seen.has(project.id)) continue;
-      seen.add(project.id);
-      merged.push(project);
-      if (merged.length === 12) break;
-    }
-    write(merged);
-    renderProjects();
-    status('Backup imported.');
+    try { checkCapacity(incoming.length); } catch (error) { return status(message(error)); }
+    if (!confirm(`Import ${incoming.length} project(s)? No saved projects will be removed.`)) return;
+    changeProjects(() => prepend(incoming), 'Backup imported.');
   } catch {
     status('That file is not a Study Frog project backup.');
   }
