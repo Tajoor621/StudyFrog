@@ -36,3 +36,12 @@ Local storage is not a reliable long-term backup. Export important PNGs. The sci
 7. Confirm Android and iOS behavior you rely on still matches the native docs. This web pass does not replace device tests.
 
 These are manual checks, not a claim that every browser has been exercised. Automated coverage is `web/tests/science.test.cjs`, `web/tests/service-worker.test.cjs`, `web/tests/test_bridge.py`, and `web/tests/browser.cjs` against engine fixtures. Fixture tests do not measure model quality.
+
+## Service worker cache versions
+
+Increment the root `study-frog-web-vN` in `sw.js` whenever a shell asset or its
+dependency list changes. The separate `enhance/src/build.js` hashes the editor
+shell to produce `study-frog-enhance-<digest>`. Rebuild after editing its source.
+Each worker deletes only older caches with its own prefix during activation.
+The workers share an origin, so they must preserve each other's cache, unrelated
+applications, localStorage projects and IndexedDB media.
