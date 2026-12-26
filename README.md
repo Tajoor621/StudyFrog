@@ -41,7 +41,7 @@ Version 0.8.0 adds [portable layered raster project exchange](docs/PORTABLE_PROJ
 
 Version 0.7.0 adds [local photo depth and body-pose preparation and reviewed OCR](docs/PHOTO_STUDY_WORKFLOW.md), plus [web SD, ControlNet, and LTX jobs](web/local-engine/README.md), original-file export, and computer-job management. The native Android and iOS applications are preserved. Real-weight quality and physical-device validation remain outstanding.
 
-- Android and iOS parent PIN, study-only workspaces, a persisted retry cooldown, and an adult self-declaration.
+- Android and iOS parent PIN, study-only workspaces, a local retry cooldown that Android Clear storage or reinstall resets, and an adult self-declaration.
 - Saved style, detail, realism, and scientific-intent prompt directions, with a preview.
 - Computer-local ControlNet Canny, depth, and pose guidance, and IP-Adapter image guidance, with explicit local weights.
 - iOS raster layers, reversible masks, move, scale, rotate, document undo, and background project snapshots.

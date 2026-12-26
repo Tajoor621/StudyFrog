@@ -18,7 +18,7 @@ Evidence: [VALIDATION.md](../VALIDATION.md). Implemented code, automated tests a
 | Photo notes | Local Tesseract OCR, editable review and explicit bounded prompt handoff on Android/iOS/web; no factual validation or automatic label placement |
 | Web | Local SD/ControlNet/LTX jobs, original-file export, cancellation/history/deletion, OCR, secure same-origin bridge, static-only offline caching, canvas marks, local project backup, and the bundled science-catalog diagrams; browser engine tests use fixtures. GitHub Pages does not run an image model |
 | Science/medical | Ten original referenced conceptual diagrams and body-to-cell/mitosis paths; broad reviewed atlas, validated CT/MRI overlays and factual verification and model-consistent semantic zoom missing |
-| Family access | Parent PIN, persisted 15-minute cooldown after five failures, restricted bundled-study workspace and adult self-declaration on both platforms; no unrestricted Adult Mode or independent child-safety/bypass certification |
+| Family access | Parent PIN, local 15-minute cooldown (reset by Android Clear storage or reinstall) after five failures, restricted bundled-study workspace and adult self-declaration on both platforms; no unrestricted Adult Mode or independent child-safety/bypass certification |
 | Foundations | Room/DataStore, onboarding, Material 3, reminders, default-off optional Firebase, accessibility semantics, tests and signing config; configured Firebase/physical accessibility evaluation pending |
 | Packaging | AAB density/ABI splits, JNI, extractNativeLibs and binary-manifest verification |
 | Cost/privacy | No paid inference/backend/distribution console; local storage, manual model import and explicit optional computer transfers |

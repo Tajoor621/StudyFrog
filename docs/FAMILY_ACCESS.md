@@ -2,6 +2,8 @@
 
 The creative workspace uses adult self-declaration, not verified age detection. A parent can configure a six-digit PIN and enable a separate study-only workspace on Android or iOS. This is local app access control, not an unrestricted Adult Mode or a certified content filter.
 
+On Android, **Clear storage** and uninstalling and reinstalling the app erase the PIN record, failure count and cooldown. This PIN is not a child-safety control.
+
 ## Set up and use
 
 Open Settings → Family access. Choose and confirm the PIN, then enable study-only access. Unlocking or changing the PIN requires the current PIN. Five failed attempts create a persisted 15-minute cooldown. Changing the PIN preserves the current restricted/unrestricted state.
