@@ -27,6 +27,7 @@ jobs:
         ./gradlew --no-daemon lintDebug testDebugUnitTest assembleDebug assembleDebugAndroidTest assembleRelease bundleRelease -PfirebaseEnabled=false'
     - name: Measure Kotlin JVM line coverage
       run: |
+        find app/build -name "*.exec" -o -path "*/debug/*MainActivity.class"
         ./gradlew --no-daemon debugJvmCoverage -PfirebaseEnabled=false
         python3 - <<'PY'
         import xml.etree.ElementTree as ET
