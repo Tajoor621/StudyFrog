@@ -60,8 +60,8 @@ Open `http://127.0.0.1:8766/`, select the local engine and check readiness. GitH
 Pages can serve the editor/help but cannot run this computer's Python engine.
 For phones use the existing [private connection guide](../web/local-engine/README.md);
 this launcher intentionally does not open a public/LAN listener. Stop each
-process with Ctrl+C. The engine already prints its token in its local terminal;
-never share terminal screenshots containing that token.
+process with Ctrl+C. Startup prints only the path to the private session.token file.
+Keep that file private and do not include it in support bundles.
 
 [Device validation](DEVICE_VALIDATION.md) covers actual model measurement,
 Narrator/keyboard/font/contrast checks and encoder/memory sessions. Windows CI
