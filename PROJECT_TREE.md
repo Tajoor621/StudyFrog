@@ -233,6 +233,7 @@ engine/
   test_model_lifecycle.py
   test_motion_video.py
   test_photo_guidance.py
+  test_session_token.py
   test_study_ocr.py
   test_video_remix.py
   video_index.py
