@@ -73,7 +73,7 @@ jobs:
         if-no-files-found: ignore
   device-tests:
     if: github.event_name != 'push'
-    needs: checks
+    # Collect device evidence independently of JVM coverage reporting.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
