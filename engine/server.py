@@ -377,6 +377,25 @@ class Server(ThreadingHTTPServer):
     def get_request(self):
         connection,address=super().get_request();connection.settimeout(30);return connection,address
 
+def write_session_token():
+    """Replace stale credentials atomically without following a destination symlink."""
+    path = ROOT / "session.token"
+    fd, temporary = tempfile.mkstemp(dir=ROOT, prefix=".session-")
+    try:
+        with os.fdopen(fd, "w", encoding="utf8") as stream:
+            if os.name == "nt":
+                user = subprocess.check_output(["whoami"], text=True).strip()
+                subprocess.run(["icacls", temporary, "/inheritance:r", "/grant:r", user + ":F"],
+                               check=True, stdout=subprocess.DEVNULL)
+            else:
+                os.fchmod(stream.fileno(), 0o600)
+            stream.write(TOKEN)
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+    return path
+
+
 def main():
     # Never silently treat jobs interrupted by a restart as completed.
     for file in ROOT.glob("*.json"):
@@ -394,8 +413,10 @@ def main():
     address=ipaddress.ip_address(bind)
     if address.is_unspecified or address.is_multicast or not (address.is_loopback or address.is_private): raise ValueError("Bind only to loopback or your explicit private LAN address")
     if address.version!=4: raise ValueError("This server uses an IPv4 loopback/private LAN address")
-    print(f"StudyForge local engine http://{bind}:8765",flush=True)
-    print("Session token:",TOKEN,flush=True)
-    Server((bind,8765),Handler).serve_forever()
+    with Server((bind,8765),Handler) as server:
+        path = write_session_token()
+        print(f"StudyForge local engine http://{bind}:8765", flush=True)
+        print("Session token file:", path, flush=True)
+        server.serve_forever()
 
 if __name__=="__main__": main()

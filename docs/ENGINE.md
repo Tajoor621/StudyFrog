@@ -14,7 +14,7 @@ python3 -m pip install -r engine/requirements.txt
 python3 engine/server.py
 ```
 
-Enter the printed session token in the Android app. The token is kept in
+Read the session token from the file named at startup and enter it in the Android app. The engine atomically replaces `session.token` under `STUDYFORGE_DATA` (default `engine/data`) with owner-only access (POSIX mode 0600 or a Windows user ACL). Only its path is printed. The token is kept in
 memory in the app. The service defaults to 127.0.0.1 (explicit private-IPv4 binding is optional), requires a bearer
 token on every route, rejects browser Origin headers, validates images and
 limits the queue. Do not expose it on a public network. Job prompts/results
@@ -51,7 +51,7 @@ VRAM exhaustion. Failed jobs report errors; no fake AI fallback is returned.
 ## Native client / command-line API
 
 Set STUDYFORGE_TOKEN before launching the service if you need a stable token.
-Do not commit real tokens. Use the printed session token otherwise.
+Do not commit real tokens. Use the private session file otherwise.
 
 ```bash
 export STUDYFORGE_TOKEN='replace-with-your-session-token'

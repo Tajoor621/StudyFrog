@@ -34,4 +34,20 @@ class FamilyPolicyTest {
         File(context.noBackupFilesDir,"family-policy.json").writeText("damaged")
         assertTrue(FamilyPolicy.status(context).configured);assertTrue(FamilyPolicy.restricted(context))
     }
+
+    @Test fun removingAppStorageAlsoRemovesCooldown() = isolated { context ->
+        FamilyPolicy.configureAndLock(context, "003621")
+        val before = System.currentTimeMillis()
+        repeat(5) {
+            assertThrows(IllegalStateException::class.java) {
+                FamilyPolicy.setRestricted(context, "000000", false)
+            }
+        }
+        assertTrue(FamilyPolicy.status(context).blockedUntil >= before + 900_000L)
+        // Simulate data loss only in this test's temporary no-backup directory.
+        assertTrue(context.noBackupFilesDir.deleteRecursively())
+        val fresh = FamilyPolicy.status(context)
+        assertFalse(fresh.configured)
+        assertEquals(0L, fresh.blockedUntil)
+    }
 }

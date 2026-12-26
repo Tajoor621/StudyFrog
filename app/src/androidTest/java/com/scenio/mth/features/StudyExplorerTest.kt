@@ -32,7 +32,10 @@ class StudyExplorerTest {
             scenario.onActivity { activity ->
                 // A long native-codec suite can outlast the emulator's screen timeout.
                 // Keep only this test window awake and wait for real input focus.
-                activity.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+                val keepAwake = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+                if ((activity.window.attributes.flags and keepAwake) == 0) {
+                    activity.window.addFlags(keepAwake)
+                }
                 decor=activity.window.decorView
                 ready=decor!!.hasWindowFocus() && decor!!.isShown && !decor!!.isLayoutRequested
             }

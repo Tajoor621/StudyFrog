@@ -1,6 +1,8 @@
+import org.gradle.testing.jacoco.tasks.JacocoReport
 import org.gradle.api.tasks.testing.Test
 
 plugins {
+    jacoco
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -26,6 +28,7 @@ val requireSigning = providers.gradleProperty("requireReleaseSigning")
 check(!requireSigning || signingReady) { "Signed release requested without complete signing credentials" }
 
 android {
+    buildTypes.getByName("debug").enableUnitTestCoverage = true
     namespace = "com.scenio.mth"
     compileSdk = 35
     ndkVersion = "27.2.12479018"
@@ -123,4 +126,18 @@ dependencies {
     androidTestImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
     debugImplementation("androidx.compose.ui:ui-tooling")
+}
+
+// Measure only production Kotlin lines exercised by the debug JVM suite.
+jacoco { toolVersion = "0.8.12" }
+tasks.register<JacocoReport>("debugJvmCoverage") {
+    dependsOn("testDebugUnitTest")
+    executionData(fileTree(layout.buildDirectory) { include("**/testDebugUnitTest.exec") })
+    classDirectories.from(layout.buildDirectory.dir("tmp/kotlin-classes/debug"))
+    sourceDirectories.from("src/main/java")
+    reports {
+        xml.required.set(true)
+        xml.outputLocation.set(layout.buildDirectory.file("reports/jacoco/debug-jvm.xml"))
+        html.required.set(true)
+    }
 }

@@ -10,6 +10,7 @@ permissions:
   contents: read
 jobs:
   studio:
+    name: Studio route tests and production build
     runs-on: ubuntu-latest
     timeout-minutes: 12
     defaults:
@@ -24,10 +25,19 @@ jobs:
           cache-dependency-path: studio-next/package-lock.json
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
-      - run: npm test
+      - name: Run all Studio test modules
+        run: node --experimental-transform-types --test tests/*.mjs
       - run: npm run build
         env:
           NEXT_TELEMETRY_DISABLED: '1'
+      - name: Reject missing production authentication before serving
+        run: |
+          if timeout 30 npm start > "$RUNNER_TEMP/studio-start.log" 2>&1; then
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
+          grep -F "requires a server-side authorization handler" "$RUNNER_TEMP/studio-start.log"
       - name: Verify the dashboard in Chrome
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/studyfrog-studio-browser" playwright@1.58.2

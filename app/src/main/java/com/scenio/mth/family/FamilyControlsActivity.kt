@@ -33,7 +33,7 @@ class FamilyControlsActivity:ComponentActivity() {
         fun text(value:String) { body.addView(TextView(this).apply { text=value;textSize=17f;setPadding(0,16,0,16) }) }
         fun pin(label:String)=EditText(this).apply { hint=label;contentDescription=label;inputType=InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD;filters=arrayOf(android.text.InputFilter.LengthFilter(6));setSaveEnabled(false);body.addView(this) }
         text("Family access controls")
-        text("Study-only mode opens bundled diagrams and anatomy, and locks prompts, photos, projects, model generation and computer transfers. It is an app access boundary, not verified age detection or certified child safety.")
+        text("Study-only mode opens bundled diagrams and anatomy, and locks prompts, photos, projects, model generation and computer transfers. Clear storage or reinstall resets the PIN and cooldown. This is not a child-safety control.")
         text("Keep your PIN safe. There is no account or remote PIN recovery. Back up important projects before enabling the lock. Device owners can remove app data; this does not replace device parental controls.")
         val current=if(state.configured) pin("Current six-digit parent PIN") else null
         val first=pin(if(state.configured) "New PIN · only for changing PIN" else "Choose six-digit parent PIN")

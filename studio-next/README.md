@@ -9,7 +9,7 @@ cd studio-next
 npm ci
 ```
 
-Copy `.env.example` to `.env.local` and uncomment `VIDEO_ENABLE_MOCK=1` to try the bundled development sample. Then run `npm run dev` and open **http://127.0.0.1:3000/video-studio**. For a production build use `npm run build` and `npm start`; the development sample is disabled there. The dev and build scripts prepare the local FFmpeg files automatically.
+Copy `.env.example` to `.env.local` and uncomment `VIDEO_ENABLE_MOCK=1` to try the bundled development sample. Then run `npm run dev` and open **http://127.0.0.1:3000/video-studio**. For a production compile use `npm run build`. Production startup requires the authorization handler below; the development sample is disabled there. The dev and build scripts prepare the local FFmpeg files automatically.
 
 - [Video Studio](VIDEO-STUDIO.md): prompt and image input, playback and export.
 - [Image Studio](IMAGE-STUDIO.md): local FLUX generation and direct video handoff.
@@ -31,3 +31,7 @@ Provider timeouts bound how long the service waits; aborting an external POST do
 ## Verification
 
 Run `npm test` with Node 24. Tests cover provider order, payloads, privacy controls, validation, development-only mock gating, cancellation, and local LTX job polling using simulated HTTP responses. They do not call hosted services or verify model output quality.
+
+## Server access
+
+Use `npm run dev` on loopback. The header checks only guard local browser access. Next startup refuses production or hosted operation (set `STUDIO_HOSTED=1` on any host) until a deployment implements `configuredAuthorizer` in `lib/services/local-request.ts`. A build alone does not enable production serving. Both POST routes use `authorizeStudioRequest`. They share 30 requests per rolling minute per process. Their busy flags and rate window cannot protect separate serverless instances. Require a shared limiter and concurrency controls before deployment.

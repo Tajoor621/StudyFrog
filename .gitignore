@@ -30,3 +30,12 @@ app/src/androidTest/assets/phone-source.mp4
 app/src/androidTest/assets/phone-silent.mp4
 ios/NativeFixtures/
 app/src/androidTest/assets/phone-portrait.mp4
+
+# Tool caches only. enhance/ ships tracked Pages output verified against src/.
+node_modules/
+*.py[cod]
+.coverage
+.coverage.*
+htmlcov/
+session.token
+.session-*

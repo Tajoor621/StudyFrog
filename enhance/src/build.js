@@ -1,8 +1,27 @@
+import { cpSync, readdirSync, statSync } from "node:fs";
+import { relative } from "node:path";
+const generated = new Set(["sw.js"]);
+function copy(source, target, options) {
+  cpSync(source, target, options);
+  const name = relative("..", target);
+  if (statSync(source).isDirectory()) {
+    for (const entry of readdirSync(source, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (entry.isFile())
+        generated.add(
+          name + "/" + relative(source, entry.parentPath + "/" + entry.name),
+        );
+    }
+  } else generated.add(name);
+}
+
 copy("node_modules/@mediapipe/tasks-vision/wasm", "../vision", {
   recursive: true,
 });
 import { build } from "esbuild";
-import { cpSync as copy } from "node:fs";
+
 for (const name of ["index.html", "styles.css", "manifest.json"])
   copy(name, "../" + name);
 for (const name of [
@@ -23,7 +42,8 @@ for (const suffix of ["", "-simd", "-threaded-simd"]) {
   const file = "tfjs-backend-wasm" + suffix + ".wasm";
   copy("node_modules/@tensorflow/tfjs-backend-wasm/dist/" + file, "../" + file);
 }
-await build({
+const bundle = await build({
+  metafile: true,
   entryPoints: ["app.js", "ai-photo.js"],
   bundle: true,
   splitting: true,
@@ -57,3 +77,15 @@ writeFileSync(
     .replace("enhance-v7", "enhance-" + version.digest("hex").slice(0, 12))
     .replace(/["']__CHUNKS__["']/, JSON.stringify(chunks).slice(1, -1)),
 );
+
+for (const file of Object.keys(bundle.metafile.outputs))
+  generated.add(relative("..", file));
+const inventory = [...generated]
+  .map((path) => path.replaceAll("\\", "/"))
+  .sort();
+writeFileSync("../generated-files.txt", inventory.join("\n") + "\n");
+console.log(inventory.join("\n"));
+const stale = readdirSync("..").filter(
+  (name) => /\.(js|wasm)$/.test(name) && !generated.has(name),
+);
+if (stale.length) throw Error("Remove obsolete bundles: " + stale.join(", "));
