@@ -195,6 +195,7 @@ jobs:
         node --check ../web/local-engine/learning.js
         node ../web/tests/service-worker.test.cjs
         node ../web/tests/science.test.cjs
+        node ../web/tests/storage.test.mjs
     - name: Browser integration with local engine fixtures
       run: |
         npm install --no-save --prefix "$RUNNER_TEMP/studyfrog-web-tests" playwright@1.58.2

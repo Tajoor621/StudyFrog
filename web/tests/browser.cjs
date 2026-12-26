@@ -105,6 +105,7 @@ const server=spawn(process.env.PYTHON||'python3',[path.join(root,'web/local-engi
   page.once('dialog',dialog=>dialog.accept());
   await page.getByRole('button',{name:'Delete Leaf diagram',exact:true}).click();
   await page.getByText('No saved projects yet.',{exact:true}).waitFor();
+  await require("./project-limit.cjs")(page);
   await page.goto('http://127.0.0.1:8766/#learning');
   await page.getByRole('heading',{name:'Media Learning'}).waitFor();
   await page.locator('#learningTools').waitFor();

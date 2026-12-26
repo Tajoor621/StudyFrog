@@ -600,6 +600,7 @@ web/
   styles.css
   tests/
     browser.cjs
+    project-limit.cjs
     science.test.cjs
     service-worker.test.cjs
     storage.test.mjs
