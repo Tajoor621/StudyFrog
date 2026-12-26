@@ -43,7 +43,7 @@ jobs:
 
         '
     - name: Install native build toolchain
-      run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;27.2.12479018'
+      run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.2.12479018'
         'cmake;3.22.1'
     - name: Prepare explicit synthetic phone-video fixtures and trusted model
       run: |

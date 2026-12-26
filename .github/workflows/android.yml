@@ -20,7 +20,7 @@ jobs:
         log-accepted-android-sdk-licenses: false
     - uses: gradle/actions/setup-gradle@v4
     - name: Install existing native build toolchain
-      run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
     - name: Lint, JVM tests, test APK compilation and release assembly
       run: 'chmod +x gradlew
 
@@ -94,7 +94,7 @@ jobs:
         sudo udevadm control --reload-rules
         sudo udevadm trigger --name-match=kvm
     - name: Install native build toolchain
-      run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
     - name: Prepare explicit synthetic phone-video fixtures and trusted model
       run: |
         command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
@@ -143,7 +143,7 @@ jobs:
         log-accepted-android-sdk-licenses: false
     - uses: gradle/actions/setup-gradle@v4
     - name: Install existing native build toolchain
-      run: sdkmanager 'platforms;android-37' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
+      run: sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0' 'ndk;27.2.12479018' 'cmake;3.22.1'
     - name: Restore signing and optional Firebase configuration
       env:
         KEYSTORE_B64: ${{ secrets.SF_KEYSTORE_B64 }}

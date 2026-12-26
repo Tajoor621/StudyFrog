@@ -52,7 +52,7 @@ def audit():
     check('MARKETING_VERSION: '+version in ios and 'CURRENT_PROJECT_VERSION: '+code in ios,'Android/iOS version alignment')
     def plugin(name): return re.search(r'id\("'+re.escape(name)+r'"\) version "([^"]+)"',plugins)[1]
     check(plugin('org.jetbrains.kotlin.android')==plugin('org.jetbrains.kotlin.plugin.compose'),'Kotlin and Compose plugin versions align')
-    check(plugin('com.google.devtools.ksp').startswith(plugin('org.jetbrains.kotlin.android')+'-'),'KSP matches Kotlin compiler')
+    check((plugin('org.jetbrains.kotlin.android'), plugin('com.google.devtools.ksp')) == ('2.3.21', '2.3.6'), 'Pinned Kotlin and independently versioned KSP2 pair')
     room=plugin('androidx.room')
     check(all('androidx.room:'+name+':'+room in gradle for name in ['room-runtime','room-ktx','room-compiler','room-testing']),'Room plugin/runtime/compiler/test versions align')
     check('ndk;'+re.search(r'ndkVersion = "([^"]+)"',gradle)[1] in sources['.github/workflows/android.yml'],'CI and app NDK versions align')
