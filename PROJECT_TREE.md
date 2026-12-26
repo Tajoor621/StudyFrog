@@ -499,6 +499,7 @@ scripts/
   build-ios-native.sh
   check-windows.ps1
   check_repository.py
+  check_size.py
   create_phone_video_fixtures.py
   device-smoke.sh
   generate_branding.py
@@ -513,6 +514,7 @@ scripts/
   test_portable_project.py
   test_release_readiness.py
   test_repository_files.py
+  test_size.py
   test_study_catalog.py
   verify-release.sh
   verify_splits.py
