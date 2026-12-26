@@ -499,6 +499,7 @@ scripts/
   build-apks.sh
   build-ios-native.sh
   check-windows.ps1
+  check_doc_links.py
   check_repository.py
   check_size.py
   create_phone_video_fixtures.py

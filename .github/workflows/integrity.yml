@@ -15,3 +15,8 @@ jobs:
           if git ls-files | grep -E '(^|/)(node_modules|__pycache__)/|\.py[co]$'; then
             exit 1
           fi
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/check_doc_links.py
