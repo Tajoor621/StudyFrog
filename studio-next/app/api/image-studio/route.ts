@@ -1,4 +1,4 @@
-import { isLocalStudioRequest } from "../../../lib/services/local-request";
+import { authorizeStudioRequest } from "../../../lib/services/local-request";
 import { createImageGenerator, ImageGenerationError } from "../../../lib/services/image-generation";
 
 export const runtime = "nodejs";
@@ -27,9 +27,8 @@ async function parse(request: Request) {
 }
 
 export async function POST(request: Request) {
-  if (!isLocalStudioRequest(request, "x-studyforge-image")) {
-    return reply("Image Studio requires a same-origin request on the local dashboard.", 403);
-  }
+  const denied = await authorizeStudioRequest(request, "x-studyforge-image");
+  if (denied) return denied;
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply("Expected a JSON request.", 415);
   }

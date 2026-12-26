@@ -1,4 +1,4 @@
-import { isLocalStudioRequest } from "../../../lib/services/local-request";
+import { authorizeStudioRequest } from "../../../lib/services/local-request";
 import { createVideoWaterfall, VideoGenerationError } from "../../../lib/services/video-waterfall";
 
 import { publishCreation } from "../../../lib/services/video-community";
@@ -39,11 +39,8 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
 }
 
 export async function POST(request: Request) {
-  // Safe standalone default. On a hosted dashboard, replace this local gate with
-  // the app's real session/permission check plus its canonical same-origin check.
-  if (!isLocalStudioRequest(request, "x-studyforge-video")) {
-    return reply({ error: "Video Studio requires a same-origin request on the local dashboard." }, 403);
-  }
+  const denied = await authorizeStudioRequest(request, "x-studyforge-video");
+  if (denied) return denied;
   if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return reply({ error: "Expected a JSON request." }, 415);
   }
