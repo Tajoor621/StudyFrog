@@ -596,12 +596,15 @@ validation/
 web/
   README.md
   app.js
+  canvas.mjs
+  explorer.mjs
   local-engine/
     ANDROID_SECURE_CONNECTION.md
     README.md
     bridge.py
     learning.js
     ui.js
+  projects.mjs
   science.mjs
   storage.mjs
   styles.css
@@ -612,4 +615,5 @@ web/
     service-worker.test.cjs
     storage.test.mjs
     test_bridge.py
+  theme.mjs
 ```
