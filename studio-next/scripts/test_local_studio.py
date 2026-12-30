@@ -33,6 +33,17 @@ class SetupTests(unittest.TestCase):
             self.assertEqual((folder / spec[0]).read_bytes(), data)
             self.assertFalse((folder / (spec[0] + ".part")).exists())
 
+    def test_pairing_code_is_random_persistent_and_untracked(self):
+        with tempfile.TemporaryDirectory() as root:
+            home = Path(root)
+            with patch.object(studio, "HOME", home), patch.object(studio, "PWA_TOKEN", home/"pwa-pairing-code.txt"):
+                code = studio.pairing_code()
+                self.assertRegex(code, r"^[A-Za-z0-9_-]{43}$")
+                self.assertEqual(studio.pairing_code(), code)
+                self.assertEqual((home/"pwa-pairing-code.txt").read_text(), code)
+                if studio.os.name != "nt":
+                    self.assertEqual((home/"pwa-pairing-code.txt").stat().st_mode & 0o777, 0o600)
+
     def test_explicit_devices_do_not_probe_hardware(self):
         for value in ("cpu", "cuda", "mps"):
             self.assertEqual(studio.select_device(value), value)

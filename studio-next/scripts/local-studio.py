@@ -32,6 +32,7 @@ PYTHON = HOME / "venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/pyth
 LTX_PYTHON = HOME / "ltx-venv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")
 NPM = "npm.cmd" if os.name == "nt" else "npm"
 OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+PWA_TOKEN = HOME / "pwa-pairing-code.txt"
 
 
 def run(*args, cwd=None, env=None):
@@ -144,6 +145,19 @@ def wait_http(url, child, timeout=180):
     raise RuntimeError(f"Engine did not start: {url}")
 
 
+def pairing_code():
+    HOME.mkdir(exist_ok=True)
+    if not PWA_TOKEN.exists():
+        # A private code survives restarts; remove the ignored file on the computer to rotate it.
+        try:
+            fd = os.open(PWA_TOKEN, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                stream.write(secrets.token_urlsafe(32))
+        except FileExistsError:
+            pass
+    return PWA_TOKEN.read_text(encoding="utf-8").strip()
+
+
 def start(args):
     def stop(_signum, _frame):
         raise KeyboardInterrupt()
@@ -182,6 +196,13 @@ def start(args):
             env.update(VIDEO_LOCAL_ORIGIN="http://127.0.0.1:8766", VIDEO_LOCAL_KIND="studyfrog-ltx")
         run(NPM, "run", "assets", cwd=STUDIO, env=env)
         studio = launch(["node", STUDIO / "node_modules/next/dist/bin/next", "dev", "--webpack", "--hostname", "127.0.0.1", "--port", "3000"], STUDIO)
+        if args.pwa_host:
+            from pwa_gateway import validate_host
+            validate_host(args.pwa_host)
+            pairing_code()
+            launch([sys.executable, STUDIO / "scripts/pwa_gateway.py", "--host", args.pwa_host, "--token-file", PWA_TOKEN], STUDIO)
+            print("PWA gateway: private HTTPS through Tailscale Serve on port 8767.", flush=True)
+            print("Show the pairing code with python scripts/local-studio.py pwa-code.", flush=True)
         print("Open http://127.0.0.1:3000 — press Ctrl+C here to stop.", flush=True)
         while studio.poll() is None:
             if any(child.poll() is not None for child in children if child is not studio):
@@ -206,10 +227,15 @@ def main():
     setup.add_argument("--device", choices=["auto", "cpu", "cuda", "mps"], default="auto")
     setup.add_argument("--accept-model-licenses", action="store_true")
     setup.add_argument("--with-ltx", action="store_true", help="Also install large CUDA-only generative-video model")
-    commands.add_parser("start", help="Launch installed local engines and Studio")
+    start_parser = commands.add_parser("start", help="Launch installed local engines and Studio")
+    start_parser.add_argument("--pwa-host", help="Exact private Tailscale hostname; enable the authenticated PWA gateway")
+    commands.add_parser("pwa-code", help="Show the private pairing code on this computer")
     args = parser.parse_args()
     try:
-        (install if args.command == "setup" else start)(args)
+        if args.command == "pwa-code":
+            print(pairing_code())
+        else:
+            (install if args.command == "setup" else start)(args)
     except (OSError, RuntimeError, subprocess.CalledProcessError, ValueError) as error:
         print(f"Setup/launch failed: {error}", file=sys.stderr)
         sys.exit(1)

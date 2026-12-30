@@ -2,9 +2,9 @@ name: Study Frog Creative Studio
 on:
   push:
     branches: [main]
-    paths: ['studio-next/**', '.github/workflows/studio-next.yml']
+    paths: ['studio-next/**', 'web/**', 'index.html', 'manifest.webmanifest', 'sw.js', '.github/workflows/studio-next.yml']
   pull_request:
-    paths: ['studio-next/**', '.github/workflows/studio-next.yml']
+    paths: ['studio-next/**', 'web/**', 'index.html', 'manifest.webmanifest', 'sw.js', '.github/workflows/studio-next.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,7 +26,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
       - name: Verify local installer (no model downloads)
-        run: python3 -m unittest discover -s scripts -p test_local_studio.py
+        run: python3 -m unittest discover -s scripts -p 'test_*.py'
       - name: Run all Studio test modules
         run: node --experimental-transform-types --test tests/*.mjs
       - run: npm run build
@@ -46,3 +46,10 @@ jobs:
           export STUDYFORGE_PLAYWRIGHT="$RUNNER_TEMP/studyfrog-studio-browser/node_modules/playwright"
           export STUDYFORGE_CHROME="$(command -v google-chrome)"
           node tests/browser.cjs
+      - name: Verify the iPhone-sized PWA and offline media engines in Chrome
+        working-directory: .
+        run: |
+          export STUDYFORGE_PLAYWRIGHT="$RUNNER_TEMP/studyfrog-studio-browser/node_modules/playwright"
+          export STUDYFORGE_CHROME="$(command -v google-chrome)"
+          node --test web/tests/*.test.cjs web/tests/*.test.mjs
+          node web/tests/pwa-studio-browser.cjs

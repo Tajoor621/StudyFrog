@@ -2,6 +2,8 @@
 
 The root `index.html` is an offline-first static app for GitHub Pages at `/StudyFrog/`. It is a canvas studio, a local project library, the bundled Science Explorer, and an in-app tool guide. Android and iOS source trees stay in place.
 
+The **AI Studio** view is accessible at `./#ai-studio` in the same installable app. On-device PNG resizing and camera recording are available offline when supported; real diffusion, neural enhancement and optional LTX generation run on a paired computer. See [iPhone/iPad setup](../studio-next/FREE-SETUP.md#use-the-public-pwa-on-iphone-or-ipad).
+
 Live site: <https://tajoor621.github.io/StudyFrog/>.
 
 ## Functional scope

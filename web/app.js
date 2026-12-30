@@ -5,9 +5,10 @@ import {initTheme} from './theme.mjs';
 
 const $ = id => document.getElementById(id);
 let installPrompt = null;
-const views = ['studio', 'projects', 'science', 'learning', 'help'];
+const views = ['studio', 'ai-studio', 'projects', 'science', 'learning', 'help'];
 const titles = {
   studio: 'Study Frog — offline creative study workspace',
+  'ai-studio': 'AI Studio — Study Frog',
   projects: 'Saved projects — Study Frog',
   science: 'Science Explorer — Study Frog',
   learning: 'Media Learning | Study Frog',
@@ -37,10 +38,10 @@ document.querySelectorAll('#mainNav button').forEach(button => {
 });
 window.addEventListener('hashchange', () => {
   const id = location.hash.slice(1);
-  show(views.includes(id) ? id : 'studio', {hash: false});
+  show(views.includes(id) ? id : 'ai-studio', {hash: false});
 });
 const opening = location.hash.slice(1);
-if (views.includes(opening) && opening !== 'studio') show(opening, {hash: false, focus: false});
+show(views.includes(opening) ? opening : 'ai-studio', {hash: false, focus: false});
 
 initExplorer($, status, show, editor);
 initTheme($);
@@ -56,10 +57,10 @@ const help = [
   ['Export PNG', 'Download the current canvas as a PNG of the pixels you see, not a description of them.'],
   ['Save / Projects', 'Save up to 12 projects in this browser. Search, rename, duplicate, open, or delete them. Download a JSON backup or import one made by this web edition. Storage can fill up; keep exported PNGs of work you need.'],
   ['Science Explorer', 'Open a body-organization or mitosis view from the bundled catalog. Read the description, follow OpenStax sources when you are online, send the view to the prompt, or place its schematic on the canvas. These drawings are simplified and not to scale. They are not medical advice. If the catalog file cannot be read, a short topic list remains.'],
-  ['AI media generation', 'Optional image, video, refinement, and OCR tools run on your computer, not on GitHub Pages and not inside this browser. Install Ollama and a supported image model, or run the StudyForge engine, then start python3 web/local-engine/bridge.py and open http://127.0.0.1:8766/ on that computer. Use Check local engine, then Generate image. Configure STUDYFORGE_TOKEN on the computer for the StudyForge engine. Download original results to keep full resolution. The editor preview is 960×540. Missing models disable only the features that need them.'],
+  ['AI Studio', 'Use the AI Studio tab for four creative modes. On-device camera motion and PNG resizing run without internet when the browser supports them; real AI models run on a paired computer. Open Private AI engines and follow the iPhone/iPad setup. The existing Study Canvas also supports its earlier local bridge workflows. Download or share results before leaving the page. Missing models disable only the features that need them.'],
   ['Appearance', 'Theme follows the system, or you can choose light or dark. The choice is stored in this browser.'],
   ['Keyboard', 'Ctrl+Z or Command+Z undoes the last canvas change when focus is not in a text field, menu, or checkbox. Tab moves through controls. The main navigation and science paths are buttons.'],
-  ['Install / offline', 'Use Install when the browser offers it. After the first successful load, the studio, science catalog, and icons are cached for offline use. Prompts sent to your computer, job history, and generated images or videos are not cached.']
+  ['Install / offline', 'Use Install when the browser offers it. On iPhone or iPad, open the URL in Safari, tap Share, then Add to Home Screen. After the first successful load, the studio, science catalog, and icons are cached for offline use. Prompts sent to your computer, job history, and generated images or videos are not cached.']
 ];
 for (const [title, body] of help) {
   const article = document.createElement('article');

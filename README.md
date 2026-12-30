@@ -25,6 +25,8 @@ Scope and limits: [web edition notes](web/README.md).
 
 ## Creative Studio
 
+The public PWA opens [AI Studio](https://tajoor621.github.io/StudyFrog/#ai-studio): on-device PNG resizing and camera animation, plus paired access to real AI engines on your computer. See [iPhone/iPad setup](studio-next/FREE-SETUP.md#use-the-public-pwa-on-iphone-or-ipad).
+
 The optional [Creative Studio](studio-next/README.md) lives in `studio-next/` and runs a separate local Next.js interface with four modes: text to picture, picture to picture, picture to video, and enhancement. The [free local setup](studio-next/FREE-SETUP.md) installs Stable Diffusion and Real-ESRGAN, supports real FFmpeg camera motion, and optionally configures the CUDA LTX image-to-video engine. No paid API is required; model inference requires your own computer. GitHub Pages remains a static edition and does not run these engines. The Android, iOS, static web and Python workflows keep their existing entry points.
 
 ## Included functionality

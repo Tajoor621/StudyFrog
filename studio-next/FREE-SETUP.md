@@ -1,6 +1,6 @@
 # Study Frog Studio — free local engines
 
-The Studio runs on your computer, not GitHub Pages. There are no paid API keys, subscription, or inference charges. Your own hardware, storage, internet connection for the installation, and electricity are required. Model quality and processing time depend on hardware.
+The AI engines run on your computer, not GitHub Pages. The public PWA includes all four controls and genuine on-device resizing and camera recording. There are no paid API keys, subscription, or inference charges. Your own hardware, storage, internet connection for the installation, and electricity are required. Model quality and processing time depend on hardware.
 
 ## Install once
 
@@ -27,6 +27,30 @@ Setup installs pinned ComfyUI, PyTorch, the ~2.13 GB SD 1.5 checkpoint and ~67 M
 | Enhance | Real-ESRGAN | Neural 2× or 4× PNG; optional CPU Lanczos resampling clearly labeled non-AI |
 
 SD 1.5 is an older lightweight diffusion model. Quality levels 1–8 correspond to 12–40 denoising steps. SD 1.5 images are 512×512, 640×360, 360×640 or 576×432; the original FLUX profile retains its larger presets. CPU inference may take minutes. PNG inputs are limited to 8 MB and 16 megapixels; JPEG/WebP inputs are converted to PNG in the browser. Enhancement output is capped at 16 megapixels.
+
+## Use the public PWA on iPhone or iPad
+
+Open [Study Frog AI Studio](https://tajoor621.github.io/StudyFrog/#ai-studio) in Safari. To install it, use Share → **Add to Home Screen**. AI Studio is the default PWA landing view; the existing offline canvas remains available under Study Canvas. The browser can resize pictures and record pan/zoom video entirely on the device. Browser video encoding uses feature detection (MP4 preferred, WebM if supported); if recording is unavailable, choose the computer FFmpeg option. Keep the app visible and the screen awake during recording. Use Download or, when the browser supports file sharing, Share / Save to Files. Neither browser operation is neural enhancement or AI motion.
+
+For genuine text-to-picture, picture-to-picture, Real-ESRGAN or LTX, pair the PWA with your own computer. No paid AI API is required. For personal use, [Tailscale has a free plan](https://tailscale.com/pricing); review its eligibility and terms. Install Tailscale on your computer and iPhone/iPad, sign in to the same private tailnet, enable its private network on the phone and enable HTTPS certificates/MagicDNS. Follow [Tailscale Serve](https://tailscale.com/docs/features/tailscale-serve) to obtain the exact computer hostname, such as `computer.your-tailnet.ts.net`.
+
+After the one-time model setup above, run these commands from `studio-next/` on the computer (replace the example hostname):
+
+```bash
+python scripts/local-studio.py start --pwa-host computer.your-tailnet.ts.net
+```
+
+In another terminal on that computer:
+
+```bash
+tailscale serve --bg 8767
+tailscale serve status
+python scripts/local-studio.py pwa-code
+```
+
+In the **public Study Frog AI Studio** PWA, open **Private AI engines**. Enter the private HTTPS address shown by `tailscale serve status` and the pairing code. Tap Connect. The app checks actual model availability; unsupported modes remain disabled. The code is only held in the browser's current memory; re-enter it after a full reload. On iOS, allow access to your private network if the browser prompts. **Never** use Tailscale Funnel, public port forwarding or expose the Next.js development server directly. Restrict the tailnet to your devices. The gateway permits only the public Study Frog origin and the two authenticated Studio routes; the computer's Next.js engine remains loopback-only. Rotating the code: stop the launcher, remove `.local-engines/pwa-pairing-code.txt`, restart with `--pwa-host` and retrieve the new code. Never commit the pairing code.
+
+The PWA sends source pictures/prompts only for explicitly submitted computer jobs. The computer must stay online; local AI inference may take minutes. The app keeps results in memory until downloaded/shared, and stopping the phone's wait does not guarantee that a computer job has cancelled. No public backend or free hosted GPU is implied. Real hardware iOS/Tailscale interoperability is not yet verified; automated tests use Chrome at an iPhone-size viewport, an authenticated loopback gateway and controlled AI responses. The local computer engines have separate real-model smoke tests.
 
 ## Optional real AI picture-to-video (CUDA only)
 

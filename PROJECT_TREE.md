@@ -589,7 +589,9 @@ studio-next/
   scripts/
     install-ffmpeg-core.mjs
     local-studio.py
+    pwa_gateway.py
     test_local_studio.py
+    test_pwa_gateway.py
     verify-engines.mjs
   supabase/
     migrations/
@@ -625,12 +627,16 @@ web/
     learning.js
     ui.js
   projects.mjs
+  pwa-media.mjs
+  pwa-studio.mjs
   science.mjs
   storage.mjs
   styles.css
   tests/
     browser.cjs
     project-limit.cjs
+    pwa-media.test.mjs
+    pwa-studio-browser.cjs
     science.test.cjs
     service-worker.test.cjs
     storage.test.mjs

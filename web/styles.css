@@ -265,3 +265,23 @@ video { width: 100%; max-height: 480px; border-radius: 12px; background: #000; }
 #learningTools pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; }
 #learningTools img { display: block; max-inline-size: 100%; height: auto; }
 #learningResult article { margin-block: 1rem; }
+
+/* Mobile-first media studio: the result and controls fit an installed iPhone PWA. */
+.studio-mode-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.studio-mode-tabs button { min-height:48px; padding:10px 8px; white-space:normal; }
+.studio-mode-tabs button[aria-pressed="true"] { background:var(--current); outline:2px solid var(--accent); outline-offset:-2px; }
+.studio-connection { margin:0 0 16px; }
+.studio-connection summary { cursor:pointer; font-weight:700; }
+#pwaEngineState { font-size:.88rem; font-weight:400; margin-left:8px; color:var(--muted); }
+.studio-pwa-grid { align-items:start; }
+#pwaJobForm input, #pwaJobForm select, .studio-connection input { max-width:100%; min-width:0; }
+#pwaSourcePreview { display:block; max-height:180px; width:auto; border-radius:8px; margin:12px 0; }
+.studio-result img, .studio-result video { width:100%; height:auto; max-height:65vh; object-fit:contain; border-radius:8px; background:var(--input); }
+.studio-result [hidden], #pwaSourcePreview[hidden] { display:none; }
+.studio-note { color:var(--muted); font-size:.9rem; }
+.studio-record-canvas { width:1px; height:1px; position:fixed; left:0; bottom:0; opacity:.01; pointer-events:none; }
+@media(max-width:600px) { .studio-mode-tabs { grid-template-columns:repeat(2,minmax(0,1fr)); } .studio-pwa-grid { grid-template-columns:1fr; } }
+
+#ai-studio .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+a.button { display:inline-block; color:var(--button-text); text-decoration:none; font-weight:650; background:var(--button); padding:12px 16px; border-radius:10px; min-height:44px; }
+a.button:hover { background:var(--button-hover); }
