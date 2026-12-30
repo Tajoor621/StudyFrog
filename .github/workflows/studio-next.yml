@@ -25,6 +25,8 @@ jobs:
           cache-dependency-path: studio-next/package-lock.json
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: npm ci
+      - name: Verify local installer (no model downloads)
+        run: python3 -m unittest discover -s scripts -p test_local_studio.py
       - name: Run all Studio test modules
         run: node --experimental-transform-types --test tests/*.mjs
       - run: npm run build
@@ -38,7 +40,7 @@ jobs:
             test "$?" -eq 1
           fi
           grep -F "requires a server-side authorization handler" "$RUNNER_TEMP/studio-start.log"
-      - name: Verify the dashboard in Chrome
+      - name: Verify four-mode Studio in Chrome
         run: |
           npm install --no-save --prefix "$RUNNER_TEMP/studyfrog-studio-browser" playwright@1.58.2
           export STUDYFORGE_PLAYWRIGHT="$RUNNER_TEMP/studyfrog-studio-browser/node_modules/playwright"

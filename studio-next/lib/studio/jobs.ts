@@ -10,13 +10,18 @@ import { ENHANCE_SCALES, type EnhanceScale } from "./enhance";
 export const MAX_PROMPT = 2000;
 export const VIDEO_ASPECTS = ["16:9", "9:16", "1:1"] as const;
 export type VideoAspect = (typeof VIDEO_ASPECTS)[number];
+export const CAMERA_EFFECTS = ["push-in", "pull-back", "pan-left", "pan-right"] as const;
+export type CameraEffect = (typeof CAMERA_EFFECTS)[number];
+export const VIDEO_ENGINES = ["camera", "ai", "compatible"] as const;
+export type VideoEngine = (typeof VIDEO_ENGINES)[number];
+export type EnhanceEngine = "ai" | "resize";
 export const DEFAULT_MOTION_PROMPT = "Gentle, natural motion. Keep the same subject, scene, and camera.";
 
 export type NormalizedJob =
   | { mode: "create"; prompt: string; aspect: ImageAspect; steps: number; seed: number }
   | { mode: "transform"; prompt: string; aspect: ImageAspect; steps: number; seed: number; source: Uint8Array; strength: number }
-  | { mode: "animate"; prompt: string; image: Uint8Array; aspectRatio: VideoAspect; durationSeconds?: number; allowRemote: boolean }
-  | { mode: "enhance"; image: Uint8Array; scale: EnhanceScale };
+  | { mode: "animate"; prompt: string; image: Uint8Array; aspectRatio: VideoAspect; durationSeconds?: number; allowRemote: boolean; engine?: VideoEngine; effect?: CameraEffect }
+  | { mode: "enhance"; image: Uint8Array; scale: EnhanceScale; engine?: EnhanceEngine };
 
 /** Strict base64: canonical characters, correct padding, and a bounded length before decoding. */
 export function decodeBase64(value: unknown, maxBytes: number): Uint8Array {
@@ -32,7 +37,18 @@ function requirePicture(value: unknown): Uint8Array {
   if (bytes.byteLength > MAX_SOURCE_IMAGE_BYTES || !hasPngSignature(bytes)) {
     throw new TypeError("Upload a PNG picture up to 8 MB.");
   }
+  const pixels = pngDimensions(bytes);
+  if (pixels.width * pixels.height > 16_000_000) throw new TypeError("Picture exceeds 16 megapixels.");
   return bytes;
+}
+
+function pngDimensions(bytes: Uint8Array) {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const width = view.getUint32(16), height = view.getUint32(20);
+  if (!width || !height || bytes[12] !== 73 || bytes[13] !== 72 || bytes[14] !== 68 || bytes[15] !== 82) {
+    throw new TypeError("Invalid PNG dimensions.");
+  }
+  return { width, height };
 }
 
 function requirePrompt(value: unknown): string {
@@ -90,16 +106,26 @@ export function normalizeJob(input: unknown): NormalizedJob {
       if (body.allowRemote !== undefined && typeof body.allowRemote !== "boolean") {
         throw new TypeError("allowRemote must be true or false.");
       }
+      if (body.engine !== undefined && !(VIDEO_ENGINES as readonly unknown[]).includes(body.engine)) throw new TypeError("Choose a video engine.");
+      if (body.effect !== undefined && !(CAMERA_EFFECTS as readonly unknown[]).includes(body.effect)) throw new TypeError("Choose a camera effect.");
+      if (body.engine === "ai" && (aspectRatio !== "16:9" || (durationSeconds !== undefined && durationSeconds !== 30))) {
+        throw new TypeError("Local LTX currently produces 30-second landscape videos.");
+      }
       return {
         mode: "animate", prompt, image, aspectRatio: aspectRatio as VideoAspect,
         durationSeconds, allowRemote: body.allowRemote === true,
+        ...(body.engine !== undefined && { engine: body.engine as VideoEngine }),
+        ...(body.effect !== undefined && { effect: body.effect as CameraEffect }),
       };
     }
     case "enhance": {
       const image = requirePicture(body.image);
       const scale = body.scale === undefined ? 2 : body.scale;
       if (!(ENHANCE_SCALES as readonly unknown[]).includes(scale)) throw new TypeError("Choose 2x or 4x.");
-      return { mode: "enhance", image, scale: scale as EnhanceScale };
+      const { width, height } = pngDimensions(image);
+      if (width * height * (scale as number) ** 2 > 16_000_000) throw new TypeError("Choose a smaller PNG (maximum 16 megapixels after scaling).");
+      if (body.engine !== undefined && body.engine !== "ai" && body.engine !== "resize") throw new TypeError("Choose an enhancement engine.");
+      return { mode: "enhance", image, scale: scale as EnhanceScale, ...(body.engine !== undefined && { engine: body.engine as EnhanceEngine }) };
     }
   }
   throw new TypeError("Choose a studio mode.");

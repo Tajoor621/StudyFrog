@@ -4,14 +4,16 @@ One direction: a local AI studio for pictures and video.
 
 | Mode | What it does | Engine |
 |---|---|---|
-| Text to picture | Describe a picture and generate it | ComfyUI, FLUX.1 Schnell (local) |
-| Picture to picture | Change a PNG with a prompt and a change amount | ComfyUI, FLUX.1 Schnell (local) |
-| Picture to video | Bring a PNG to life as a short video | Local video runner, or a proxy you enable |
-| Enhance | Upscale a PNG 2× or 4× | ComfyUI, ESRGAN-family model (local) |
+| Text to picture | Describe a picture and generate it | ComfyUI, Stable Diffusion 1.5 or FLUX.1 Schnell (local) |
+| Picture to picture | Change a PNG with a prompt and a change amount | ComfyUI, Stable Diffusion 1.5 or FLUX.1 Schnell (local) |
+| Picture to video | Bring a PNG to life as a short video | FFmpeg camera motion, optional LTX AI runner, or a proxy you enable |
+| Enhance | Upscale a PNG 2× or 4× | ComfyUI, Real-ESRGAN or non-AI Lanczos resizing (local) |
 
-The page shows which modes are ready. A mode whose engine is not configured is marked "Engine not set up" and cannot run.
+The page checks local model lists and FFmpeg encoder availability. Select an available engine; a configured compatible API still needs a successful job to verify it. Refresh status after starting an engine.
 
 ## Run it
+
+**Recommended: [one-command local engine setup](FREE-SETUP.md)**, including verified SD 1.5 and Real-ESRGAN models, FFmpeg camera motion, and optional CUDA LTX. The page checks engine capabilities rather than treating a configured URL as proof of readiness.
 
 ```bash
 npm ci

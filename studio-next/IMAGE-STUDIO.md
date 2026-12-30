@@ -1,5 +1,7 @@
 # Image Studio
 
+**New:** the default free launcher installs a checked Stable Diffusion 1.5 checkpoint for lower-memory systems. See [FREE-SETUP.md](FREE-SETUP.md). This guide describes the optional original FLUX profile; use `IMAGE_COMFYUI_PROFILE=flux` for it.
+
 Image Studio is available in the local [Creative Studio](README.md). See [Video Extension](VIDEO-EXTENSION.md) for its encoder details.
 
 ## Run FLUX locally

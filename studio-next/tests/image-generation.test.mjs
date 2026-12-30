@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { registerHooks } from "node:module";
 import test from "node:test";
-import { createImageGenerator, ImageGenerationError } from "../lib/services/image-generation.ts";
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/\/services\/(?:image-generation|local-request)$/.test(specifier) ? specifier + ".ts" : specifier, context);
+    return next(/\/(?:services\/(?:image-generation|local-request)|studio\/comfy-cancel)$/.test(specifier) ? specifier + ".ts" : specifier, context);
   },
 });
+const { createImageGenerator, ImageGenerationError } = await import("../lib/services/image-generation.ts");
 const { POST } = await import("../app/api/image-studio/route.ts");
 
 const origin = "http://127.0.0.1:8188";
@@ -59,16 +59,20 @@ test("refuses remote backends and arbitrary output paths without fetching them",
   await assert.rejects(generator.generateImage("frog", "flux-schnell", signal), ImageGenerationError);
 });
 
-test("cancellation stops polling before it fetches the next resource", async () => {
+test("cancellation stops polling and removes only its queued prompt", async () => {
   const controller = new AbortController();
   const paths = [];
-  const generator = createImageGenerator(env, async url => {
+  const generator = createImageGenerator(env, async (url, init) => {
     paths.push(url.pathname);
+    if (url.pathname === "/queue") {
+      assert.deepEqual(JSON.parse(init.body), { delete: [id] });
+      return new Response("");
+    }
     controller.abort();
     return Response.json({ prompt_id: id });
   }, 0);
   await assert.rejects(generator.generateImage("frog", "flux-schnell", controller.signal), { name: "AbortError" });
-  assert.deepEqual(paths, ["/prompt"]);
+  assert.deepEqual(paths, ["/prompt", "/queue"]);
 });
 
 function imageRequest(body, source = "http://localhost:3000") {

@@ -549,6 +549,8 @@ studio-next/
       studio/
         jobs/
           route.ts
+        status/
+          route.ts
       video-studio/
         route.ts
     globals.css
@@ -569,8 +571,11 @@ studio-next/
       video-extension.ts
       video-waterfall.ts
     studio/
+      comfy-cancel.ts
       comfyui-client.ts
+      cpu-media.ts
       dispatch.ts
+      engine-status.ts
       enhance.ts
       jobs.ts
       modes.ts
@@ -583,6 +588,9 @@ studio-next/
       video-waterfall.mp4
   scripts/
     install-ffmpeg-core.mjs
+    local-studio.py
+    test_local_studio.py
+    verify-engines.mjs
   supabase/
     migrations/
       20261113000100_video_creations.sql
@@ -592,6 +600,7 @@ studio-next/
     image-generation.test.mjs
     image-studio-options.test.mjs
     media-capabilities.test.mjs
+    real-local-media.test.mjs
     studio-engine.test.mjs
     studio-jobs.test.mjs
     video-community.test.mjs

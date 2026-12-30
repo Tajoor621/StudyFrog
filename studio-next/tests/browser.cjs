@@ -3,7 +3,7 @@ const { spawn } = require("node:child_process");
 const { chromium } = require(process.env.STUDYFORGE_PLAYWRIGHT || "playwright");
 
 const origin = "http://127.0.0.1:3000";
-const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jSxoAAAAASUVORK5CYII=", "base64");
+const sharp = require("sharp");
 const server = spawn(process.execPath, [
   require.resolve("next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1", "--port", "3000",
 ], {
@@ -25,12 +25,15 @@ async function run() {
     browser = await chromium.launch(process.env.STUDYFORGE_CHROME ? { executablePath: process.env.STUDYFORGE_CHROME } : {});
     const page = await browser.newPage({ viewport: { width: 412, height: 860 } });
     page.setDefaultTimeout(25_000);
+    const png = await sharp({ create: { width: 80, height: 48, channels: 3, background: "#527a32" } }).png().toBuffer();
     const errors = [], jobs = [];
     page.on("pageerror", error => errors.push(error.message));
-    // Stub only the job endpoint: this verifies the UI contract, not model inference.
+    // Stub engine readiness and job responses: UI contract, not AI inference.
+    await page.route("**/api/studio/status", route => route.fulfill({ json: { image: "flux", upscale: true, resize: true, camera: true, ltx: true, compatible: false } }));
     await page.route("**/api/studio/jobs", async route => {
       const job = route.request().postDataJSON();
       jobs.push(job);
+      if (job.mode === "animate" && job.engine === "camera") return route.continue();
       if (job.mode === "animate") {
         await route.fulfill({ json: { videoUrl: origin + "/sample.mp4", provider: "browser-test-stub" } });
       } else {
@@ -60,17 +63,29 @@ async function run() {
     assert.equal(jobs[2].mode, "enhance");
     assert.equal(jobs[2].scale, 4);
     await page.getByRole("button", { name: "Continue in Picture to video" }).click();
+    await page.getByLabel("Video engine").selectOption("ai");
     await page.getByLabel("Motion (optional)").fill("Leaves move gently");
     await page.getByRole("button", { name: "Run picture to video" }).click();
     await page.getByLabel("Generated video").waitFor();
     assert.equal(jobs[3].mode, "animate");
     assert.equal(jobs[3].prompt, "Leaves move gently");
     assert.equal(jobs[3].allowRemote, false);
+    assert.equal(jobs[3].engine, "ai");
+    assert.equal(jobs[3].durationSeconds, 30);
     assert.equal(await page.getByRole("link", { name: "Open video" }).getAttribute("href"), origin + "/sample.mp4");
+    await page.getByLabel("Video engine").selectOption("camera");
+    await page.getByLabel(/Length in seconds/).fill("1");
+    await page.getByRole("button", { name: "Run picture to video" }).click();
+    const download = page.getByRole("link", { name: "Download video" });
+    await download.waitFor();
+    assert.match(await download.getAttribute("href"), /^blob:/);
+    assert.match(await download.getAttribute("download"), /\.mp4$/);
+    assert.equal(jobs[4].engine, "camera");
+    assert.equal(jobs[4].durationSeconds, 1);
     await modes.getByRole("button", { name: /Text to picture/ }).click();
     assert.equal(await modes.getByRole("button", { name: /Text to picture/ }).getAttribute("aria-pressed"), "true");
     assert.deepEqual(errors, []);
-    console.log("Four Studio modes verified in browser with stubbed job responses.");
+    console.log("Four Studio modes verified in browser with AI response stubs and a real FFmpeg MP4.");
   } finally {
     try { await browser?.close(); } finally { server.kill(); }
   }

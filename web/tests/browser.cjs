@@ -36,6 +36,8 @@ const server=spawn(process.env.PYTHON||'python3',[path.join(root,'web/local-engi
    return route.fulfill({status:404,json:{error:'Unknown fixture route'}});
   });
   await page.goto('http://127.0.0.1:8766/');
+  assert.equal(await page.getByRole('link',{name:'set up the free four-mode Studio on your computer'}).getAttribute('href'),'https://github.com/Tajoor621/StudyFrog/blob/main/studio-next/FREE-SETUP.md');
+  assert.equal(await page.getByRole('link',{name:'open the local Studio'}).getAttribute('href'),'http://127.0.0.1:3000/');
   await page.locator('#engineConnect').click();await page.getByText(/Local engine connected/).waitFor();
   await page.locator('#prompt').fill('Botanical leaf illustration');
   await page.locator('#style').selectOption('Realistic');

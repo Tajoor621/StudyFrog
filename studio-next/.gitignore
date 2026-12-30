@@ -6,3 +6,6 @@ next-env.d.ts
 !.env.example
 /public/ffmpeg/
 /public/studyfrog-icon.png
+
+# Downloaded local AI runtimes, model weights, and private results
+.local-engines/

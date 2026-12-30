@@ -4,7 +4,7 @@ import test from "node:test";
 
 registerHooks({
   resolve(specifier, context, next) {
-    return next(/\/services\/(?:image-generation|local-request)$/.test(specifier) ? specifier + ".ts" : specifier, context);
+    return next(/\/(?:services\/(?:image-generation|local-request)|studio\/comfy-cancel)$/.test(specifier) ? specifier + ".ts" : specifier, context);
   },
 });
 const { createImageGenerator, resolveImageOptions, IMAGE_ASPECTS, ImageGenerationError } =

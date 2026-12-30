@@ -73,6 +73,9 @@ export async function POST(request: Request) {
         },
       });
     }
+    if ("videoBytes" in output) return new Response(new Uint8Array(output.videoBytes), {
+      headers: { ...headers, "Content-Type": "video/mp4", "X-StudyForge-Provider": output.provider },
+    });
     return Response.json({ videoUrl: output.videoUrl, provider: output.provider }, { headers });
   } catch (error) {
     return failure(error, request.signal.aborted);

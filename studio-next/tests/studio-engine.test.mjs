@@ -4,7 +4,7 @@ import test from "node:test";
 
 registerHooks({
   resolve(specifier, context, next) {
-    const local = /^\.{1,2}\//.test(specifier) && !/\.\w+$/.test(specifier);
+    const local = !String(context.parentURL).includes("/node_modules/") && /^\.{1,2}\//.test(specifier) && !/\.\w+$/.test(specifier);
     return next(local ? specifier + ".ts" : specifier, context);
   },
 });

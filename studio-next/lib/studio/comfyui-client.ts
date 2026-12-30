@@ -1,5 +1,6 @@
 /** Server-only runner for a local ComfyUI workflow. Loopback origins only. */
 import { randomUUID } from "node:crypto";
+import { cancelComfyJob } from "./comfy-cancel";
 import { ImageGenerationError } from "../services/image-generation";
 
 type Env = Readonly<Record<string, string | undefined>>;
@@ -96,26 +97,30 @@ export async function runWorkflow(run: WorkflowRun): Promise<Uint8Array> {
   if (typeof id !== "string" || !/^[a-f0-9-]{36}$/i.test(id)) throw new ImageGenerationError("backend");
 
   const pollMs = run.pollMs ?? 1500;
-  for (;;) {
-    await new Promise<void>((resolve, reject) => {
-      if (deadline.aborted) return reject(deadline.reason);
-      const abort = () => { clearTimeout(timer); reject(deadline.reason); };
-      const timer = setTimeout(() => { deadline.removeEventListener("abort", abort); resolve(); }, pollMs);
-      deadline.addEventListener("abort", abort, { once: true });
-    });
-    const history = await json("/history/" + id);
-    const entry = history?.[id];
-    if (!entry) continue;
-    if (entry.status?.status_str !== "success" || entry.status?.completed !== true) throw new ImageGenerationError("backend");
-    const image = entry.outputs?.[run.outputNode]?.images?.[0];
-    if (image?.type !== "temp" || !safeName(image.filename) || (image.subfolder !== undefined && image.subfolder !== "")) {
-      throw new ImageGenerationError("backend");
+  try {
+    for (;;) {
+      await new Promise<void>((resolve, reject) => {
+        if (deadline.aborted) return reject(deadline.reason);
+        const abort = () => { clearTimeout(timer); reject(deadline.reason); };
+        const timer = setTimeout(() => { deadline.removeEventListener("abort", abort); resolve(); }, pollMs);
+        deadline.addEventListener("abort", abort, { once: true });
+      });
+      const history = await json("/history/" + id);
+      const entry = history?.[id];
+      if (!entry) continue;
+      if (entry.status?.status_str !== "success" || entry.status?.completed !== true) throw new ImageGenerationError("backend");
+      const image = entry.outputs?.[run.outputNode]?.images?.[0];
+      if (image?.type !== "temp" || !safeName(image.filename) || (image.subfolder !== undefined && image.subfolder !== "")) {
+        throw new ImageGenerationError("backend");
+      }
+      const result = await call("/view?" + new URLSearchParams({ filename: image.filename, type: "temp" }));
+      const bytes = await readBounded(result, run.outputLimit);
+      if (bytes.length < 24 || !PNG_SIGNATURE.every((byte, i) => bytes[i] === byte)) {
+        throw new ImageGenerationError("backend");
+      }
+      return bytes;
     }
-    const result = await call("/view?" + new URLSearchParams({ filename: image.filename, type: "temp" }));
-    const bytes = await readBounded(result, run.outputLimit);
-    if (bytes.length < 24 || !PNG_SIGNATURE.every((byte, i) => bytes[i] === byte)) {
-      throw new ImageGenerationError("backend");
-    }
-    return bytes;
+  } finally {
+    if (deadline.aborted) await cancelComfyJob(base, id, fetcher, run.env.IMAGE_COMFYUI_TARGETED_CANCEL === "1");
   }
 }
