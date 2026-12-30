@@ -1,37 +1,63 @@
-# Study Frog Creative Studio
+# Study Frog Studio
 
-This optional Next.js app brings Video Studio, Image Studio, Video Extension and Community into the same repository as the native apps and static companion. Run it on your own computer. GitHub Pages continues to serve the static companion; it cannot run the Studio server.
+One direction: a local AI studio for pictures and video.
 
-From the repository root, with Node.js 24:
+| Mode | What it does | Engine |
+|---|---|---|
+| Text to picture | Describe a picture and generate it | ComfyUI, FLUX.1 Schnell (local) |
+| Picture to picture | Change a PNG with a prompt and a change amount | ComfyUI, FLUX.1 Schnell (local) |
+| Picture to video | Bring a PNG to life as a short video | Local video runner, or a proxy you enable |
+| Enhance | Upscale a PNG 2× or 4× | ComfyUI, ESRGAN-family model (local) |
 
-```sh
-cd studio-next
+The page shows which modes are ready. A mode whose engine is not configured is marked "Engine not set up" and cannot run.
+
+## Run it
+
+```bash
 npm ci
+npm run dev          # http://localhost:3000
+npm test             # unit and route tests (no GPU or network needed)
+npm run build        # production build
 ```
 
-Copy `.env.example` to `.env.local` and uncomment `VIDEO_ENABLE_MOCK=1` to try the bundled development sample. Then run `npm run dev` and open **http://127.0.0.1:3000/video-studio**. For a production compile use `npm run build`. Production startup requires the authorization handler below; the development sample is disabled there. The dev and build scripts prepare the local FFmpeg files automatically.
+Use Node 24 to match the project's runtime. Development runs on loopback; production and hosted mode intentionally refuse to start until a server-side authorization handler is implemented. GitHub Pages cannot host this Next.js server or its local engines.
 
-- [Video Studio](VIDEO-STUDIO.md): prompt and image input, playback and export.
-- [Image Studio](IMAGE-STUDIO.md): local FLUX generation and direct video handoff.
-- [Video Extension](VIDEO-EXTENSION.md): browser stitching and provider requirements.
-- [Community](COMMUNITY.md): optional Supabase and public video links.
+The optional browser smoke test (`node tests/browser.cjs`) uses Playwright and mocked job responses to exercise the four-mode interface. It does not run the models.
 
-No paid service is required for local generation and stitching. You need compatible hardware and installed models for real inference. The generation APIs accept same-origin requests on loopback only. Do not expose this local server directly to the internet.
+## Engines and environment variables
 
-## Provider order and configuration
+Only loopback addresses (127.0.0.1 or [::1]) are accepted for local engines.
 
-1. **Free proxy** (optional): Set `VIDEO_FREE_PROXY_ORIGIN` to the origin of a trusted compatible proxy whose terms and costs you have checked, and `VIDEO_FREE_PROXY_MODEL` to one of its supported IDs. The [free-multimodal-proxy source](https://github.com/b3b41020/free-multimodal-proxy) declares the synchronous path `/v1/videos/generations` (plural). Set `VIDEO_FREE_PROXY_PATH=/v1/video/generations` for a compatible singular endpoint. No key is sent. A request reaches this provider only when `allowRemote: true`, including when the proxy itself is on loopback. Confirm how your chosen proxy accepts images; this adapter uses `image_url` with a data URL. The endpoint must return a finished URL (e.g. `{"data":[{"url":"https://…"}]}`). Queued job IDs and base64 video are not supported by this synchronous adapter. Set `VIDEO_PROXY_TIMEOUT_MS` if needed (default 120000). A public proxy's availability, pricing, and downstream data handling can change. Leave this origin unset for local-only operation.
-2. **Local**: Set `VIDEO_LOCAL_ORIGIN` to a loopback HTTP origin. With `VIDEO_LOCAL_KIND=compatible`, also set `VIDEO_LOCAL_MODEL` and expose a real video runner with the same JSON request/finished-URL response on `/v1/video/generations` (override with `VIDEO_LOCAL_PATH`). The local result URL must use the runner's own origin. Native Ollama's documented `/api/generate` text endpoint is not a video renderer and is not called.
+| Variable | Used by | Purpose |
+|---|---|---|
+| `IMAGE_COMFYUI_ORIGIN` | Create, Picture to picture, Enhance | Local ComfyUI, for example `http://127.0.0.1:8188` |
+| `IMAGE_COMFYUI_TIMEOUT_MS` | All ComfyUI modes | Job timeout, 1000 to 1800000 ms (default 600000) |
+| `ENHANCE_UPSCALE_MODEL` | Enhance | Model file in ComfyUI's `models/upscale_models`, default `RealESRGAN_x4plus.pth` |
+| `VIDEO_LOCAL_ORIGIN` | Picture to video | Local video runner on loopback |
+| `VIDEO_FREE_PROXY_ORIGIN` | Picture to video | Proxy used only when the user ticks "Allow a hosted video service" |
+| `VIDEO_ENABLE_MOCK=1` | Development | Fake video output for UI work; never use in production |
 
-   Alternatively, use the existing StudyFrog LTX runner by setting `VIDEO_LOCAL_KIND=studyfrog-ltx` and `VIDEO_LOCAL_ORIGIN=http://127.0.0.1:8766`. Follow the [StudyFrog local engine setup](https://github.com/Tajoor621/StudyFrog/blob/main/docs/ENGINE.md), including the engine token shared with its bridge and the local LTX weights. This preset needs an input image and supports the engine's 30-second landscape format. Omit duration and aspect ratio or pass `30` and `16:9`. It polls the local job and attempts cancellation on a timeout or disconnect. Local timeout defaults to 300000 ms via `VIDEO_LOCAL_TIMEOUT_MS`. Running the Next.js server and runner on the same computer allows local playback. For remote clients, serve completed files through a separately authenticated, same-origin media route; a loopback URL points at the browser's computer.
-3. **Colab mock**: Set `VIDEO_ENABLE_MOCK=1` and run Next.js in development. The provider returns the bundled two-second H.264 fixture; it does not contact Google Colab or claim to generate a video. It is excluded from production.
+## Privacy
 
-Provider timeouts bound how long the service waits; aborting an external POST does not guarantee that the upstream job was cancelled. There are no paid fallback credentials, implicit retries, or model downloads in this service. Actual local video generation requires installed weights and compatible hardware. For remote deployments with short request limits, call the service from a job worker and return progress from your application instead of waiting on the HTTP route.
+- Pictures and prompts go only to the engines you configure. Nothing is sent to a hosted service unless you turn on the video proxy and tick the consent box for that job.
+- Picture uploads are stored in ComfyUI's input folder under random names. The app does not delete them. Clean that folder yourself.
+- Results live in the browser session only. Closing the tab clears the session library.
 
-## Verification
+## Layout
 
-Run `npm test` with Node 24. Tests cover provider order, payloads, privacy controls, validation, development-only mock gating, cancellation, and local LTX job polling using simulated HTTP responses. They do not call hosted services or verify model output quality.
+- `app/page.tsx`: server entry. Reads which engines are configured and passes that to the app.
+- `app/studio/studio-app.tsx`: the whole interface: mode rail, canvas, settings, and session library.
+- `app/api/studio/jobs/route.ts`: the single job endpoint for all four modes.
+- `lib/studio/`: mode definitions, job validation, the ComfyUI runner, Enhance, and the dispatcher.
+- `lib/services/`: the FLUX image adapter and the video waterfall. These are reused by the new layer.
 
-## Server access
+## Legacy routes
 
-Use `npm run dev` on loopback. The header checks only guard local browser access. Next startup refuses production or hosted operation (set `STUDIO_HOSTED=1` on any host) until a deployment implements `configuredAuthorizer` in `lib/services/local-request.ts`. A build alone does not enable production serving. Both POST routes use `authorizeStudioRequest`. They share 30 requests per rolling minute per process. Their busy flags and rate window cannot protect separate serverless instances. Require a shared limiter and concurrency controls before deployment.
+`app/api/image-studio` and `app/api/video-studio` are the previous endpoints. The new interface does not call them. They remain only because existing tests cover them. Delete them together with their tests when you are ready.
+
+## Known limits
+
+- Jobs run one at a time per server process. A second job returns 429 until the first finishes.
+- Jobs are synchronous. The browser waits for the result; there is no background queue yet.
+- Video quality, speed, and the LTX runner's 30-second length are not verified on your hardware here.
+- Not implemented: speech, music, sound effects, inpainting, batches, upscaling video, saved history across sessions. See `lib/services/media-capabilities.ts`.

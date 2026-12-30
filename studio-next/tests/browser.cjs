@@ -3,53 +3,74 @@ const { spawn } = require("node:child_process");
 const { chromium } = require(process.env.STUDYFORGE_PLAYWRIGHT || "playwright");
 
 const origin = "http://127.0.0.1:3000";
+const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jSxoAAAAASUVORK5CYII=", "base64");
 const server = spawn(process.execPath, [
-  require.resolve("next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1",
+  require.resolve("next/dist/bin/next"), "dev", "--webpack", "--hostname", "127.0.0.1", "--port", "3000",
 ], {
-  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1", VIDEO_ENABLE_MOCK: "1",
-    VIDEO_FREE_PROXY_ORIGIN: "", VIDEO_LOCAL_ORIGIN: "" },
+  env: { ...process.env, NEXT_TELEMETRY_DISABLED: "1",
+    IMAGE_COMFYUI_ORIGIN: "http://127.0.0.1:8188", VIDEO_LOCAL_ORIGIN: "http://127.0.0.1:8766",
+    VIDEO_ENABLE_MOCK: "", VIDEO_FREE_PROXY_ORIGIN: "" },
   stdio: ["ignore", "inherit", "inherit"],
 });
 
 async function run() {
   let browser;
   try {
-    for (let i = 0; i < 45; i++) {
-      try { if ((await fetch(origin + "/video-studio")).ok) break; } catch {}
-      if (i === 44) throw Error("Studio did not start");
+    for (let i = 0; i < 120; i++) {
+      if (server.exitCode !== null) throw Error("Studio server exited");
+      try { if ((await fetch(origin)).ok) break; } catch {}
+      if (i === 119) throw Error("Studio did not start");
       await new Promise(resolve => setTimeout(resolve, 500));
     }
     browser = await chromium.launch(process.env.STUDYFORGE_CHROME ? { executablePath: process.env.STUDYFORGE_CHROME } : {});
     const page = await browser.newPage({ viewport: { width: 412, height: 860 } });
     page.setDefaultTimeout(25_000);
-    const errors = [];
+    const errors = [], jobs = [];
     page.on("pageerror", error => errors.push(error.message));
-    await page.route("**/api/image-studio", route => route.fulfill({
-      contentType: "image/png",
-      body: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jSxoAAAAASUVORK5CYII=", "base64"),
-    }));
-    await page.goto(origin + "/video-studio?prompt=A%20forest%20frog&ratio=16%3A9");
-    assert.equal(await page.getByLabel("Prompt", { exact: true }).inputValue(), "A forest frog");
-    await page.getByRole("tab", { name: "Image Studio" }).click();
-    await page.getByLabel("Image prompt").fill("A frog on a leaf");
-    await page.getByRole("button", { name: /Generate with FLUX/ }).click();
-    await page.getByRole("button", { name: "Use for Image-to-Video" }).click();
-    assert.equal(await page.getByRole("switch", { name: "Image to Video" }).isChecked(), true);
-    await page.getByText("studyfrog-flux.png").waitFor();
-    await page.getByRole("button", { name: "Generate Video" }).click();
-    await page.getByText("Development sample").waitFor();
-    await page.getByRole("switch", { name: "Video Extension" }).check();
-    await page.getByLabel("Number of clips").selectOption("2");
-    await page.getByRole("button", { name: "Generate Video" }).click();
-    const video = page.getByLabel("Generated video preview");
-    await page.waitForFunction(() => document.querySelector("video")?.src.startsWith("blob:"), null, { timeout: 120_000 });
-    await page.waitForFunction(() => document.querySelector("video")?.readyState >= 1);
-    const duration = await video.evaluate(node => node.duration);
-    assert.ok(Math.abs(duration - 4) < 0.25, `Unexpected stitched duration: ${duration}`);
-    const download = page.getByRole("link", { name: "Download Video" });
-    assert.equal(await download.getAttribute("download"), "studyfrog-video.mp4");
+    // Stub only the job endpoint: this verifies the UI contract, not model inference.
+    await page.route("**/api/studio/jobs", async route => {
+      const job = route.request().postDataJSON();
+      jobs.push(job);
+      if (job.mode === "animate") {
+        await route.fulfill({ json: { videoUrl: origin + "/sample.mp4", provider: "browser-test-stub" } });
+      } else {
+        await route.fulfill({ contentType: "image/png", headers: { "X-StudyForge-Seed": "42" }, body: png });
+      }
+    });
+    await page.goto(origin);
+    const modes = page.getByRole("navigation", { name: "Studio modes" });
+    const preview = page.getByRole("img", { name: "Generated picture" });
+    await page.getByLabel("Describe the picture").fill("A frog on a leaf");
+    await page.getByRole("button", { name: "Run text to picture" }).click();
+    await preview.waitFor();
+    assert.equal(jobs[0].mode, "create");
+    assert.equal(jobs[0].prompt, "A frog on a leaf");
+    await page.getByText("Seed 42.", { exact: false }).waitFor();
+    await page.getByRole("button", { name: "Continue in Picture to picture" }).click();
+    await page.getByLabel("Describe the change").fill("Make it watercolor");
+    await page.getByRole("button", { name: "Run picture to picture" }).click();
+    await page.waitForFunction(() => document.querySelectorAll('[aria-label="Session library"] li').length === 2);
+    assert.equal(jobs[1].mode, "transform");
+    assert.equal(jobs[1].prompt, "Make it watercolor");
+    assert.ok(jobs[1].image);
+    await page.getByRole("button", { name: "Continue in Enhance" }).click();
+    await page.getByLabel("Resolution").selectOption("4");
+    await page.getByRole("button", { name: "Run enhance" }).click();
+    await page.waitForFunction(() => document.querySelectorAll('[aria-label="Session library"] li').length === 3);
+    assert.equal(jobs[2].mode, "enhance");
+    assert.equal(jobs[2].scale, 4);
+    await page.getByRole("button", { name: "Continue in Picture to video" }).click();
+    await page.getByLabel("Motion (optional)").fill("Leaves move gently");
+    await page.getByRole("button", { name: "Run picture to video" }).click();
+    await page.getByLabel("Generated video").waitFor();
+    assert.equal(jobs[3].mode, "animate");
+    assert.equal(jobs[3].prompt, "Leaves move gently");
+    assert.equal(jobs[3].allowRemote, false);
+    assert.equal(await page.getByRole("link", { name: "Open video" }).getAttribute("href"), origin + "/sample.mp4");
+    await modes.getByRole("button", { name: /Text to picture/ }).click();
+    assert.equal(await modes.getByRole("button", { name: /Text to picture/ }).getAttribute("aria-pressed"), "true");
     assert.deepEqual(errors, []);
-    console.log("Studio browser verified: prompt prefill, image handoff, sample video and real browser WASM stitch.");
+    console.log("Four Studio modes verified in browser with stubbed job responses.");
   } finally {
     try { await browser?.close(); } finally { server.kill(); }
   }

@@ -537,36 +537,43 @@ studio-next/
   .env.example
   .gitignore
   COMMUNITY.md
+  FREE-SETUP.md
   IMAGE-STUDIO.md
   README.md
   VIDEO-EXTENSION.md
   VIDEO-STUDIO.md
   app/
-    (dashboard)/
-      community/
-        page.tsx
-      video-studio/
-        image-panel.tsx
-        page.tsx
-        studio.tsx
     api/
       image-studio/
         route.ts
+      studio/
+        jobs/
+          route.ts
       video-studio/
         route.ts
     globals.css
     layout.tsx
     page.tsx
+    studio/
+      studio-app.tsx
+      studio-client.ts
   instrumentation.ts
   lib/
     services/
       community-links.ts
       image-generation.ts
       local-request.ts
+      media-capabilities.ts
       video-community.ts
       video-extension-plan.ts
       video-extension.ts
       video-waterfall.ts
+    studio/
+      comfyui-client.ts
+      dispatch.ts
+      enhance.ts
+      jobs.ts
+      modes.ts
   next.config.mjs
   package-lock.json
   package.json
@@ -583,6 +590,10 @@ studio-next/
     authorization.test.mjs
     browser.cjs
     image-generation.test.mjs
+    image-studio-options.test.mjs
+    media-capabilities.test.mjs
+    studio-engine.test.mjs
+    studio-jobs.test.mjs
     video-community.test.mjs
     video-extension-wasm.test.mjs
     video-extension.test.mjs

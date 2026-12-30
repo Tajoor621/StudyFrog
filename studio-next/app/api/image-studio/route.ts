@@ -1,7 +1,15 @@
 import { authorizeStudioRequest } from "../../../lib/services/local-request";
-import { createImageGenerator, ImageGenerationError } from "../../../lib/services/image-generation";
+import {
+  createImageGenerator,
+  ImageGenerationError,
+  resolveImageOptions,
+  MAX_SOURCE_IMAGE_BYTES,
+} from "../../../lib/services/image-generation";
 
 export const runtime = "nodejs";
+// A base64 PNG of MAX_SOURCE_IMAGE_BYTES is about 4/3 of that size, plus JSON fields.
+const PROMPT_BODY = 16_384;
+const MAX_BODY = Math.ceil(MAX_SOURCE_IMAGE_BYTES * 4 / 3) + PROMPT_BODY;
 let busy = false;
 const headers = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" };
 const reply = (error: string, status: number) => Response.json({ error }, { status, headers });
@@ -16,14 +24,29 @@ async function parse(request: Request) {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.byteLength;
-      if (size > 16_384) {
+      if (size > MAX_BODY) {
         await reader.cancel();
         throw new RangeError();
       }
       raw += decoder.decode(value, { stream: true });
+      // Prompt-only requests keep the small limit. Only a body that declares a
+      // "source" field early may use the larger upload budget.
+      if (size > PROMPT_BODY && !raw.includes('"source"')) {
+        await reader.cancel();
+        throw new RangeError();
+      }
     }
     return JSON.parse(raw + decoder.decode());
   } finally { reader.releaseLock(); }
+}
+
+// Only canonical base64 is accepted. The decoded bytes are validated as PNG later.
+function decodeSource(value: unknown): Uint8Array | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || value.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(value)) {
+    throw new TypeError("The source image must be PNG data encoded as base64.");
+  }
+  return new Uint8Array(Buffer.from(value, "base64"));
 }
 
 export async function POST(request: Request) {
@@ -41,8 +64,22 @@ export async function POST(request: Request) {
     if (typeof body?.prompt !== "string" || !body.prompt.trim() || body.prompt.length > 2000 || body.model !== "flux-schnell") {
       return reply("Enter a prompt up to 2,000 characters and select FLUX.1 Schnell.", 400);
     }
-    const image = await createImageGenerator(process.env).generateImage(body.prompt, body.model, request.signal);
-    return new Response(image, { headers: { ...headers, "Content-Type": "image/png" } });
+    let options;
+    try {
+      options = resolveImageOptions({
+        aspect: body.aspect,
+        steps: body.steps,
+        seed: body.seed,
+        source: decodeSource(body.source),
+        strength: body.strength,
+      });
+    } catch (error) {
+      return reply(error instanceof TypeError ? error.message : "Invalid image options.", 400);
+    }
+    const image = await createImageGenerator(process.env).generateImage(body.prompt, body.model, request.signal, options);
+    return new Response(image, {
+      headers: { ...headers, "Content-Type": "image/png", "X-StudyForge-Seed": String(options.seed) },
+    });
   } catch (error) {
     if (request.signal.aborted) return reply("Image request cancelled.", 499);
     if (error instanceof ImageGenerationError && error.kind === "unconfigured") {

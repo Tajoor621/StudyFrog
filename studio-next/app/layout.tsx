@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Study Frog · Creative Studio",
+  title: "Study Frog Studio",
   icons: { icon: "/studyfrog-icon.png" },
-  description: "Local image and video creation for Study Frog.",
+  description: "Text to picture, picture to picture, picture to video, and enhancement, on your own computer.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

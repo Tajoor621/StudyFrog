@@ -1,5 +1,8 @@
-import { redirect } from "next/navigation";
+import { availability } from "../lib/studio/dispatch";
+import StudioApp from "./studio/studio-app";
 
-export default function Home() {
-  redirect("/video-studio");
+export const dynamic = "force-dynamic";
+
+export default function Page() {
+  return <StudioApp available={availability(process.env)} />;
 }
